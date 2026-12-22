@@ -35,10 +35,12 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Honeypot**: a form field hidden from people; only bots fill it in, so a filled one marks the submission as spam.
 - **HTTP API**: a service you use by sending web requests to an address, as the site does with Resend, instead of through a mail server connection.
 - **HTTP status code**: the three-digit number a server sends with each response, such as 200 (success) or 503 (temporarily unavailable, try again).
+- **Hydration**: the moment React starts running in the browser and takes over the ready-made HTML the server sent; until then buttons that need JavaScript do nothing.
 - **Instrumentation hook**: `src/instrumentation.ts`; Next.js runs its `register()` once when a server starts, before it answers any request.
 - **Interface**: in TypeScript, a description of what something must provide without saying how; each sink provides `deliver()` in its own way.
 - **Link component**: Next.js's own link (`next/link`); it fetches the next page in the background so moving between pages is faster, at the cost of a small script.
 - **Lint**: an automatic check that finds likely mistakes and formatting slips in code without running it.
+- **Live region**: a part of a page whose changes a screen reader reads out by itself (`aria-live`); the form uses one to say "Sending…".
 - **Lockfile**: the file that pins exact package versions (`pnpm-lock.yaml`).
 - **Mock**: a stand-in for something real, used in tests; a mocked `fetch` records the request and returns a made-up answer without using the network.
 - **NODE_ENV**: a standard setting that says how the code is being run: `development` under `next dev`, `test` in unit tests, `production` in a build; Next.js writes it into the built code.
@@ -46,6 +48,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **OFL (SIL Open Font Licence)**: the free licence Instrument Sans uses; it lets us ship the font files if the licence text goes with them.
 - **OpenNext**: the open-source project that makes the Next.js build run on hosts other than Vercel.
 - **pnpm**: the package manager, the tool that downloads the code packages this project depends on.
+- **Prefetch**: when the browser downloads the next page's files in the background, before the visitor clicks its link.
 - **Preview deployment**: a temporary copy of the site, built from a branch, at its own web address.
 - **Primitive**: a small basic building block, such as the button, that other parts of the site reuse instead of restyling their own.
 - **Production build**: the optimised copy of the site that `next build` makes; it is what runs under `next start`, `pnpm preview` and on Cloudflare, even when that copy serves a preview.
@@ -66,6 +69,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Typecheck**: an automatic check that finds places where code uses the wrong kind of value, without running it.
 - **Unit test**: a fast test that checks one small piece of code on its own, without opening a browser.
 - **User-Agent**: a request header that names the program making the request; Resend refuses requests without one.
+- **WebKit**: the browser engine inside Safari on iPhone and Mac; Playwright has a desktop build of it for tests, which is close to Safari but not the same.
 - **Worker**: a small program that runs on Cloudflare's servers for each request; here, the site's server code.
 - **Worker secret**: a setting stored encrypted by Cloudflare and given to the Worker when it runs, set with `wrangler secret put`, never written in a file.
 - **workers.dev**: a free Cloudflare web address for a Worker, used before a custom domain is attached.

@@ -352,6 +352,7 @@ Every response carries a `requestId`. Logs hold only `requestId`, outcome and `h
 - `/privacy` with the approved copy: enquiry fields and purpose; lawful basis; Cloudflare hosting and its logs; Resend, including transfer outside the UK; the Google Workspace mailbox; Airtable (manual entry); no analytics and no non-essential cookies or storage; retention; rights; privacy contact; the right to complain to the ICO.
 - A Playwright test visits all three routes, submits the form, and asserts no cookies and no localStorage or sessionStorage entries.
 - **Restore (D1):** footer "Privacy".
+- **Restore (D1):** on `/contact`, add "See the Privacy notice." after the line above the button ("Mendglass uses these details only to…"), with "Privacy notice" linking to `/privacy`.
 
 **Done when**
 - Every processor on the page exists in code or config, and every processor in code or config is on the page.

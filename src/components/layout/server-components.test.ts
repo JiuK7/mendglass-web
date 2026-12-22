@@ -19,6 +19,8 @@ function componentFiles(dir: string): string[] {
 
 const files = [
   "src/app/layout.tsx",
+  // Brief 7: EnquiryForm is the contact page's only client component.
+  "src/app/(site)/contact/page.tsx",
   ...componentFiles("src/components/layout"),
   ...componentFiles("src/components/ui"),
 ];
