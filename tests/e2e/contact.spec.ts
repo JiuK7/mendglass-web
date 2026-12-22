@@ -52,6 +52,54 @@ test("an empty submission shows errors, and a summary link goes to its field", a
 
   await page.getByRole("link", { name: "Choose what you'd like" }).click();
   await expect(page.getByLabel("A new website")).toBeFocused();
+  await expect(page.getByText("What would you like help with?")).toBeInViewport(
+    { ratio: 1 },
+  );
+});
+
+test("summary links keep everything typed, the address and the page", async ({
+  page,
+}) => {
+  // Phone-sized, so the fields are off screen until a link jumps to them.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/contact");
+  await page.getByLabel("Restaurant or business name").fill("The Kitchen");
+  await page.getByLabel("Current website (optional)").fill("example.co.uk");
+  await page.getByLabel("Not sure yet").check();
+  await page.getByLabel("A little more detail").fill("Hard to read menu.");
+  await sendButton(page).click();
+  await expect(
+    focusedResult(page, "Please check the highlighted fields."),
+  ).toBeVisible();
+
+  // A reload would lose this mark.
+  await page.evaluate(() => {
+    document.documentElement.dataset.sameLoad = "yes";
+  });
+
+  for (const [message, label] of [
+    ["Enter your name.", "Your name"],
+    ["Enter your email address.", "Email address"],
+  ]) {
+    await page.getByRole("link", { name: message }).click();
+
+    await expect(page.getByLabel(label)).toBeFocused();
+    await expect(page.getByText(label, { exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(page).toHaveURL("/contact");
+    await expect(page.locator("html")).toHaveAttribute("data-same-load", "yes");
+    await expect(page.getByLabel("Restaurant or business name")).toHaveValue(
+      "The Kitchen",
+    );
+    await expect(page.getByLabel("Current website (optional)")).toHaveValue(
+      "example.co.uk",
+    );
+    await expect(page.getByLabel("Not sure yet")).toBeChecked();
+    await expect(page.getByLabel("A little more detail")).toHaveValue(
+      "Hard to read menu.",
+    );
+  }
 });
 
 test("pasted text over the limit is kept, with a message", async ({ page }) => {
@@ -111,32 +159,39 @@ test("a 503 shows the retry message and keeps what was typed", async ({
   await expect(focusedResult(page, success)).toBeVisible();
 });
 
-test("the form can be completed with the keyboard alone", async ({ page }) => {
+test("the form can be completed with the keyboard alone", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/contact");
   await expect(sendButton(page)).toBeEnabled();
   const { keyboard } = page;
 
+  // Safari's Tab key skips links, radio buttons and buttons unless a setting
+  // is on; Option+Tab reaches everything.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+
   // Skip link, wordmark, header link, email link, then the first field.
-  for (let i = 0; i < 5; i++) await keyboard.press("Tab");
+  for (let i = 0; i < 5; i++) await keyboard.press(tab);
   await expect(page.getByLabel("Your name")).toBeFocused();
   await keyboard.type("Ada Lovelace");
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await keyboard.type("ada@example.com");
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await keyboard.type("The Analytical Kitchen");
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await keyboard.type("example.co.uk");
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await keyboard.press("Space");
   await keyboard.press("ArrowDown");
   await expect(
     page.getByLabel("Redesigning an existing website"),
   ).toBeChecked();
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await expect(page.getByLabel("A little more detail")).toBeFocused();
   await keyboard.type("Our menu is hard to read on a phone.");
   // The hidden honeypot is never reached: the next stop is the button.
-  await keyboard.press("Tab");
+  await keyboard.press(tab);
   await expect(sendButton(page)).toBeFocused();
   await keyboard.press("Enter");
 

@@ -69,6 +69,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Typecheck**: an automatic check that finds places where code uses the wrong kind of value, without running it.
 - **Unit test**: a fast test that checks one small piece of code on its own, without opening a browser.
 - **User-Agent**: a request header that names the program making the request; Resend refuses requests without one.
+- **WebKit**: the browser engine inside Safari on iPhone and Mac; Playwright has a desktop build of it for tests, which is close to Safari but not the same.
 - **Worker**: a small program that runs on Cloudflare's servers for each request; here, the site's server code.
 - **Worker secret**: a setting stored encrypted by Cloudflare and given to the Worker when it runs, set with `wrangler secret put`, never written in a file.
 - **workers.dev**: a free Cloudflare web address for a Worker, used before a custom domain is attached.

@@ -86,6 +86,13 @@ function useHydrated(): boolean {
 
 const helpId = (name: FieldName) => `${name}-help`;
 const errorId = (name: FieldName) => `${name}-error`;
+const labelId = (name: FieldName) => `${name}-label`;
+
+/** Focuses a field and scrolls to its label, which sits above it. */
+function goToField(name: FieldName) {
+  document.getElementById(name)?.focus({ preventScroll: true });
+  document.getElementById(labelId(name))?.scrollIntoView();
+}
 
 function describedBy(name: FieldName, message?: string): string | undefined {
   return (
@@ -127,7 +134,11 @@ function TextField({ name, message, multiLine, ...props }: TextFieldProps) {
 
   return (
     <div>
-      <label htmlFor={name} className="font-medium">
+      <label
+        id={labelId(name)}
+        htmlFor={name}
+        className="scroll-mt-4 font-medium"
+      >
         {label}
       </label>
       {help && (
@@ -162,7 +173,9 @@ function HelpTypeField({ message }: { message?: string }) {
       aria-invalid={message !== undefined}
       className="group"
     >
-      <legend className="font-medium">{fieldCopy.helpType.label}</legend>
+      <legend id={labelId("helpType")} className="scroll-mt-4 font-medium">
+        {fieldCopy.helpType.label}
+      </legend>
       <FieldError name="helpType" message={message} />
       <div className="mt-2 rounded-md border border-neutral bg-neutral-lightest px-3 py-1 group-aria-invalid:border-carbon group-aria-invalid:ring-1 group-aria-invalid:ring-carbon">
         {helpTypes.map((value, index) => (
@@ -257,6 +270,13 @@ export function EnquiryForm() {
                       <li key={name}>
                         <a
                           href={`#${name}`}
+                          // Following the link would change the address. The
+                          // owner's iPhone then lost the typed text (not
+                          // reproduced in Playwright's WebKit).
+                          onClick={(event) => {
+                            event.preventDefault();
+                            goToField(name);
+                          }}
                           className="inline-flex min-h-11 items-center underline"
                         >
                           {messages[name]}
