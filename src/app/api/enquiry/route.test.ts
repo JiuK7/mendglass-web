@@ -81,11 +81,26 @@ describe("POST /api/enquiry", () => {
     );
   });
 
-  it("answers 503 when Resend refuses the email", async () => {
-    useEmailSink(500);
+  it("answers 503 and logs the HTTP status when Resend refuses the email", async () => {
+    useEmailSink(401);
     const response = await POST(post(valid));
     expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ status: "unavailable" });
+    const body = (await response.json()) as { requestId: string };
+    expect(body).toEqual({
+      status: "unavailable",
+      requestId: expect.any(String),
+    });
+    // The whole log line: Resend's status, and nothing the visitor typed.
+    expect(vi.mocked(console.error).mock.calls).toEqual([
+      [
+        JSON.stringify({
+          requestId: body.requestId,
+          outcome: "sink-error",
+          helpType: "not-sure",
+          sinkStatus: 401,
+        }),
+      ],
+    ]);
   });
 
   it("fails closed (503) for a sink that is not built yet", async () => {

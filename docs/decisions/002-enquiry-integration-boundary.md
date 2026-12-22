@@ -99,7 +99,8 @@ has five fields and no others:
   nothing about the visitor.
 - **Failure.** Any answer outside 2xx, or a failed request, rejects. The
   error names the HTTP status only; Resend's reply is never read into it,
-  because it could repeat what the visitor typed. The handler logs neither.
+  because it could repeat what the visitor typed. The handler logs the status
+  number (section 6) and nothing else from the failure.
 - **Time limit.** The handler's abort signal goes to `fetch`, so at 8 seconds
   the request to Resend is cancelled and the visitor gets 503. An email that
   Resend accepted just before the cancel may still arrive, so a visitor who
@@ -254,6 +255,10 @@ failed, try again" rather than "something went wrong".
 One line per request, as JSON: `requestId`, an outcome, and `helpType` once
 the enquiry is valid. Outcomes: `accepted`, `honeypot`, `invalid`,
 `unsupported-media-type`, `too-large`, `sink-error`, `timeout`, `error`.
+A `sink-error` also has `sinkStatus`, the HTTP status code the destination
+answered with, such as 401 (key refused) or 429 (too many requests). It is
+absent when there was no answer, or the environment is wrong. It was added
+after the code audit, 22 December 2026, so a failed delivery can be diagnosed.
 Nothing the visitor typed is logged, and neither is a sink's error message,
 which could repeat it. Tests check both.
 

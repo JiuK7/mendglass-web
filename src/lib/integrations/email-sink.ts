@@ -1,5 +1,6 @@
 import type { Enquiry } from "@/lib/validation/enquiry";
 import type { EnquiryMeta, EnquirySink } from "./enquiry-sink";
+import { SinkHttpError } from "./sink-http-error";
 
 // The interim sink (docs/decisions/002-enquiry-integration-boundary.md): one
 // plain-text email per enquiry to the studio inbox, sent with Resend's HTTP
@@ -88,9 +89,7 @@ export function createEmailSink(config: EmailSinkConfig): EnquirySink {
       // The error names the status only. Resend's reply is never read into
       // it: it could repeat what the visitor typed.
       if (!response.ok) {
-        throw new Error(
-          `Resend refused the enquiry email: HTTP ${response.status}.`,
-        );
+        throw new SinkHttpError(response.status);
       }
     },
   };

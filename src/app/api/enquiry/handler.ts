@@ -1,4 +1,5 @@
 import type { EnquiryMeta, EnquirySink } from "@/lib/integrations/enquiry-sink";
+import { SinkHttpError } from "@/lib/integrations/sink-http-error";
 import {
   isHoneypotFilled,
   parseEnquiry,
@@ -46,7 +47,12 @@ type Outcome =
  * The whole log line. It holds the request ID, the outcome and, once the
  * enquiry is valid, its help type. Nothing a visitor typed is ever logged.
  */
-type LogEntry = { requestId: string; outcome: Outcome; helpType?: HelpType };
+type LogEntry = {
+  requestId: string;
+  outcome: Outcome;
+  helpType?: HelpType;
+  sinkStatus?: number;
+};
 
 function log(entry: LogEntry): void {
   const line = JSON.stringify(entry);
@@ -115,7 +121,9 @@ async function readBody(request: Request): Promise<BodyResult> {
   }
 }
 
-type DeliveryResult = "delivered" | "sink-error" | "timeout";
+type DeliveryResult =
+  | { outcome: "delivered" | "timeout" }
+  | { outcome: "sink-error"; sinkStatus?: number };
 
 /**
  * Gives the sink `timeoutMs` to finish. On time-out the signal is aborted
@@ -133,7 +141,7 @@ async function deliverWithTimeout(
   const timedOut = new Promise<DeliveryResult>((resolve) => {
     timer = setTimeout(() => {
       controller.abort();
-      resolve("timeout");
+      resolve({ outcome: "timeout" });
     }, timeoutMs);
   });
 
@@ -142,8 +150,11 @@ async function deliverWithTimeout(
   const delivered = Promise.resolve()
     .then(() => sink.deliver(enquiry, meta, controller.signal))
     .then(
-      (): DeliveryResult => "delivered",
-      (): DeliveryResult => "sink-error",
+      (): DeliveryResult => ({ outcome: "delivered" }),
+      (error: unknown): DeliveryResult => ({
+        outcome: "sink-error",
+        sinkStatus: error instanceof SinkHttpError ? error.status : undefined,
+      }),
     );
 
   try {
@@ -171,9 +182,9 @@ export function createEnquiryHandler(
       httpStatus: number,
       body: Omit<EnquiryResponseBody, "requestId">,
       outcome: Outcome,
-      helpType?: HelpType,
+      details: Pick<LogEntry, "helpType" | "sinkStatus"> = {},
     ): Response {
-      log({ requestId, outcome, helpType });
+      log({ requestId, outcome, ...details });
       const payload: EnquiryResponseBody = { ...body, requestId };
       return Response.json(payload, { status: httpStatus });
     }
@@ -233,13 +244,13 @@ export function createEnquiryHandler(
         submittedAt: new Date().toISOString(),
       };
       const result = await deliverWithTimeout(sink, enquiry, meta, timeoutMs);
-      if (result !== "delivered") {
-        return respond(
-          503,
-          { status: "unavailable" },
-          result,
-          enquiry.helpType,
-        );
+      const { helpType } = enquiry;
+      if (result.outcome !== "delivered") {
+        const { outcome, ...details } = result;
+        return respond(503, { status: "unavailable" }, outcome, {
+          helpType,
+          ...details,
+        });
       }
       return respond(200, { status: "accepted" }, "accepted", enquiry.helpType);
     } catch {
