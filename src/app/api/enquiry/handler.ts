@@ -45,7 +45,8 @@ type Outcome =
 
 /**
  * The whole log line. It holds the request ID, the outcome and, once the
- * enquiry is valid, its help type. Nothing a visitor typed is ever logged.
+ * enquiry is valid, its help type. A sink error adds the HTTP status the
+ * destination answered with, if any. Nothing a visitor typed is ever logged.
  */
 type LogEntry = {
   requestId: string;
@@ -56,7 +57,7 @@ type LogEntry = {
 
 function log(entry: LogEntry): void {
   const line = JSON.stringify(entry);
-  if (entry.outcome === "sink-error" || entry.outcome === "timeout") {
+  if (["sink-error", "timeout", "error"].includes(entry.outcome)) {
     console.error(line);
   } else {
     console.info(line);
@@ -252,7 +253,7 @@ export function createEnquiryHandler(
           ...details,
         });
       }
-      return respond(200, { status: "accepted" }, "accepted", enquiry.helpType);
+      return respond(200, { status: "accepted" }, "accepted", { helpType });
     } catch {
       // Not expected: every known failure is answered above. This keeps the
       // request ID and the log line even for a bug, without exposing detail.

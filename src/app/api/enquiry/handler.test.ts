@@ -471,6 +471,7 @@ describe("500: an unexpected error", () => {
     expect(loggedEntries()).toEqual([
       { requestId: expect.stringMatching(uuid), outcome: "error" },
     ]);
+    expect(console.error).toHaveBeenCalledTimes(1);
   });
 });
 

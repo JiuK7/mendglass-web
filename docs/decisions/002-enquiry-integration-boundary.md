@@ -259,6 +259,7 @@ A `sink-error` also has `sinkStatus`, the HTTP status code the destination
 answered with, such as 401 (key refused) or 429 (too many requests). It is
 absent when there was no answer, or the environment is wrong. It was added
 after the code audit, 22 December 2026, so a failed delivery can be diagnosed.
+`sink-error`, `timeout` and `error` are logged at error level, the rest at info.
 Nothing the visitor typed is logged, and neither is a sink's error message,
 which could repeat it. Tests check both.
 
