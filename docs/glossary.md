@@ -25,6 +25,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **DTO (data transfer object)**: the fixed shape of data passed from one part of the system to another; here, the `Enquiry` every sink receives.
 - **End-to-end test**: a test in which a real browser opens the site and uses it as a visitor would.
 - **Environment variable**: a setting the host gives the site when it runs, kept outside the code, such as `SITE_ENV`; secrets are passed this way.
+- **Error level**: a label on a log line that marks it as a failure, so failures can be filtered from routine lines.
 - **Favicon**: the small icon a browser shows in the tab and bookmarks for a site.
 - **fetch**: the built-in way for server or browser code to make a web request; the email sink uses it to call Resend.
 - **Focus ring**: the outline that shows which link or button the keyboard is on.

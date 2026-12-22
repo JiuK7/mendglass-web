@@ -471,6 +471,7 @@ describe("500: an unexpected error", () => {
     expect(loggedEntries()).toEqual([
       { requestId: expect.stringMatching(uuid), outcome: "error" },
     ]);
+    expect(console.error).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -529,7 +530,7 @@ describe("every response", () => {
 });
 
 describe("logs", () => {
-  it("hold only requestId, outcome and helpType, and nothing the visitor typed", async () => {
+  it("hold only the known fields, and nothing the visitor typed", async () => {
     const handler = createEnquiryHandler(recordingSink());
     await handler(jsonRequest(valid));
     await handler(jsonRequest({ ...valid, email: "bad" }));

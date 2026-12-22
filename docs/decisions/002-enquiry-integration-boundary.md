@@ -99,7 +99,8 @@ has five fields and no others:
   nothing about the visitor.
 - **Failure.** Any answer outside 2xx, or a failed request, rejects. The
   error names the HTTP status only; Resend's reply is never read into it,
-  because it could repeat what the visitor typed. The handler logs neither.
+  because it could repeat what the visitor typed. The handler logs the status
+  number (section 6) and nothing else from the failure.
 - **Time limit.** The handler's abort signal goes to `fetch`, so at 8 seconds
   the request to Resend is cancelled and the visitor gets 503. An email that
   Resend accepted just before the cancel may still arrive, so a visitor who
@@ -124,8 +125,15 @@ logs and API records, is kept in the United States whatever the region. So:
 `sending_access` permission (it can only send email), restricted to the
 sending domain. It lives only as a Worker secret
 (`wrangler secret put RESEND_API_KEY`, with `--env production` once Brief 13
-adds that environment) and in gitignored local files (`.env.local`,
-`.dev.vars`).
+adds that environment) and, for local testing with `pnpm preview`, in the
+gitignored `.dev.vars`. It never goes in `.env.local` or any other `.env`
+file: the OpenNext build copies their values into its output
+(`.open-next/cloudflare/next-env.mjs`), so a deploy would upload the key
+inside the code. `pnpm run deploy` refuses to run while any `.env*` file
+except `.env.example` exists (added after the code audit, 22 December 2026).
+`.dev.vars` is not copied. Tested on 22 December 2026 with
+`@opennextjs/cloudflare` 1.20.17: after a build, a fake value in `.dev.vars`
+was nowhere in `.open-next/`, while one in a temporary `.env` was found.
 
 ### 3. Exit criteria for the interim sink
 
@@ -250,6 +258,11 @@ failed, try again" rather than "something went wrong".
 One line per request, as JSON: `requestId`, an outcome, and `helpType` once
 the enquiry is valid. Outcomes: `accepted`, `honeypot`, `invalid`,
 `unsupported-media-type`, `too-large`, `sink-error`, `timeout`, `error`.
+A `sink-error` also has `sinkStatus`, the HTTP status code the destination
+answered with, such as 401 (key refused) or 429 (too many requests). It is
+absent when there was no answer, or the environment is wrong. It was added
+after the code audit, 22 December 2026, so a failed delivery can be diagnosed.
+`sink-error`, `timeout` and `error` are logged at error level, the rest at info.
 Nothing the visitor typed is logged, and neither is a sink's error message,
 which could repeat it. Tests check both.
 

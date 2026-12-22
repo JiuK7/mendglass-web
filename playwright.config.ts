@@ -20,8 +20,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     // A production build refuses to start without SITE_ENV (src/lib/env.ts).
-    // The tests run as a preview, so enquiries go to the test sink. Set here
+    // ENQUIRY_SINK is set too, because a value in a local .env file would
+    // otherwise apply and could send real email. Set here
     // rather than in CI, so local runs and CI start the server the same way.
-    env: { SITE_ENV: "preview" },
+    env: { SITE_ENV: "preview", ENQUIRY_SINK: "test" },
   },
 });

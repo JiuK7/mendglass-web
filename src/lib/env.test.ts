@@ -204,6 +204,31 @@ describe("the email sink", () => {
     ).toContain("ENQUIRY_EMAIL_TO must be an email address");
   });
 
+  it.each([
+    "enquiries@send.example.com",
+    "Mendglass website <enquiries@send.example.com>",
+  ])("accepts ENQUIRY_EMAIL_FROM as %s", (from) => {
+    expect(
+      parse({ ...emailVariables, ENQUIRY_EMAIL_FROM: from }),
+    ).toHaveProperty("ENQUIRY_EMAIL_FROM", from);
+  });
+
+  it.each([
+    "Mendglass website",
+    "Mendglass website <enquiries>",
+    "Mendglass website <enquiries@send.example.com",
+    "Mendglass website enquiries@send.example.com",
+    "Mendglass\r\nwebsite <enquiries@send.example.com>",
+    "<enquiries@send.example.com>",
+  ])("refuses ENQUIRY_EMAIL_FROM as %j, without showing it", (from) => {
+    const { message } = failure({
+      ...emailVariables,
+      ENQUIRY_EMAIL_FROM: from,
+    });
+    expect(message).toContain("ENQUIRY_EMAIL_FROM must be an email address");
+    expect(message).not.toContain(from);
+  });
+
   it("drops the n8n variables it does not use", () => {
     const env = parse({
       ...emailVariables,
