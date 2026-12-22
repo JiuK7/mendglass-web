@@ -124,8 +124,12 @@ logs and API records, is kept in the United States whatever the region. So:
 `sending_access` permission (it can only send email), restricted to the
 sending domain. It lives only as a Worker secret
 (`wrangler secret put RESEND_API_KEY`, with `--env production` once Brief 13
-adds that environment) and in gitignored local files (`.env.local`,
-`.dev.vars`).
+adds that environment) and, for local testing with `pnpm preview`, in the
+gitignored `.dev.vars`. It never goes in `.env.local`: the OpenNext build
+copies that file's values into the Worker (`.open-next/cloudflare/next-env.mjs`),
+so a deploy would upload the key inside the code. `pnpm run deploy` refuses
+to run while `.env.local` exists (added after the code audit,
+22 December 2026).
 
 ### 3. Exit criteria for the interim sink
 

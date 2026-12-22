@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy": "if [ -e .env.local ]; then echo 'Deploy refused: .env.local exists and its values would be built into the Worker. Move them to .dev.vars and delete .env.local.' >&2; exit 1; fi; opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",

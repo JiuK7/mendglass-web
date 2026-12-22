@@ -62,7 +62,7 @@ Linux filesystem.
 
 Server variables are validated in `src/lib/env.ts`.
 [`.env.example`](.env.example) lists every name with its description. Real
-values live in `.env.local` (gitignored) and are never committed.
+local values live in `.dev.vars` (gitignored) and are never committed.
 
 | Variable       | Values                                 | Default                                                             |
 | -------------- | -------------------------------------- | ------------------------------------------------------------------- |
@@ -85,8 +85,9 @@ a variable is missing or wrong. The enquiry boundary is described in ADR 002.
 The `email` sink sends each enquiry as one plain-text email through Resend's
 HTTP API, with Reply-To set to the enquirer. It needs `RESEND_API_KEY`,
 `ENQUIRY_EMAIL_FROM` and `ENQUIRY_EMAIL_TO`. To send a real one from your
-machine, put `ENQUIRY_SINK=email` and those three in `.env.local` (for
-`pnpm dev`) or `.dev.vars` (for `pnpm preview`); both files are gitignored.
+machine, put `ENQUIRY_SINK=email` and those three in `.dev.vars` (gitignored)
+and run `pnpm preview`. Do not use `.env.local`: the Workers build copies its
+values into the Worker, so `pnpm run deploy` refuses while that file exists.
 On the deployed Worker the key is a secret, set with `wrangler secret put`.
 
 ## Testing
