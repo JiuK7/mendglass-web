@@ -2,10 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { Button, ButtonLink } from "./Button";
 
-// No page renders these primitives yet (the header's "Discuss your website"
-// link arrives with /contact in Brief 7), so their touch-target size and
-// focus ring are checked here through their classes. The end-to-end tests
-// check real sizes and focus rings on every control a page does render.
+// Touch-target size and focus ring are checked here through classes, for
+// every variant, including any no page uses yet. The end-to-end tests check
+// real sizes and focus rings on the homepage.
 
 describe("Button", () => {
   test("is a real button that does not submit a form by default", () => {

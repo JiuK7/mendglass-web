@@ -51,5 +51,5 @@ test("every internal link resolves", async ({ page, request, baseURL }) => {
   }
 
   expect(failures).toEqual([]);
-  expect(visited.size).toBeGreaterThanOrEqual(1);
+  expect([...visited]).toContain("/contact");
 });

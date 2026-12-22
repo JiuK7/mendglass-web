@@ -38,30 +38,47 @@ test.describe("skip link", () => {
 });
 
 test.describe("header", () => {
-  test("holds only the wordmark, linking home", async ({ page }) => {
+  test("holds only the wordmark and the contact link", async ({ page }) => {
     await page.goto("/");
     const header = page.locator("header");
 
-    await expect(header.getByRole("link")).toHaveCount(1);
+    await expect(header.getByRole("link")).toHaveCount(2);
     const home = header.getByRole("link", { name: "Mendglass home" });
     await expect(home).toHaveAttribute("href", "/");
     await expect(home.locator("img")).toHaveAttribute(
       "src",
       "/brand/mendglass-wordmark-carbon.svg",
     );
+    await expect(
+      header.getByRole("link", { name: "Discuss your website" }),
+    ).toHaveAttribute("href", "/contact");
     await expect(page.getByRole("navigation")).toHaveCount(0);
   });
 });
 
+test("the header link stays on one line at 360 wide", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  const box = await page
+    .getByRole("link", { name: "Discuss your website" })
+    .boundingBox();
+  // One line is about 46px tall; two lines are about 74px.
+  expect(box!.height).toBeLessThan(60);
+});
+
 test.describe("footer", () => {
-  test("shows the approved location and copyright", async ({ page }) => {
+  test("shows the contact link, location and copyright", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");
 
     await expect(footer).toContainText("London, UK");
     await expect(footer).toContainText("© Mendglass 2026");
-    // Contact and Privacy return with their routes in Briefs 7 and 9.
-    await expect(footer.getByRole("link")).toHaveCount(0);
+    // Privacy returns with its route in Brief 9.
+    await expect(footer.getByRole("link")).toHaveCount(1);
+    await expect(footer.getByRole("link", { name: "Contact" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
   });
 });
 
@@ -103,8 +120,8 @@ for (const width of [390, 1440]) {
     await page.goto("/");
 
     const controls = await tabThroughPage(page);
-    // At least the skip link and the wordmark link.
-    expect(controls.length).toBeGreaterThanOrEqual(2);
+    // At least the skip link, the wordmark and the two contact links.
+    expect(controls.length).toBeGreaterThanOrEqual(4);
 
     for (const control of controls) {
       expect(control.focusVisible, control.key).toBe(true);
