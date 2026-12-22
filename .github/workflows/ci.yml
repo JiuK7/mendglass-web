@@ -42,8 +42,10 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      - name: Build
-        run: pnpm build
+      # Runs `pnpm build`, then the Workers build that deploy uses, so a change
+      # that breaks only the Workers build fails here.
+      - name: Build (Next.js, then Workers)
+        run: pnpm exec opennextjs-cloudflare build
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium

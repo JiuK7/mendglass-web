@@ -105,8 +105,10 @@ site with `next start`. `pnpm format` rewrites files with Prettier.
 
 Every pull request to `main` runs the same steps in GitHub Actions
 (`.github/workflows/ci.yml`): install with the frozen lockfile, lint,
-typecheck, unit tests, build, then the Playwright smoke test in Chromium. If
-the smoke test fails, the Playwright report is attached to the run.
+typecheck, unit tests, build, then the Playwright smoke test in Chromium. The
+CI build is `opennextjs-cloudflare build`, which runs `pnpm build` and then
+builds the Worker, so a broken Workers build fails there. If the smoke test
+fails, the Playwright report is attached to the run.
 
 ## Deployment
 
