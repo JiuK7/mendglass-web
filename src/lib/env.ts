@@ -27,6 +27,13 @@ const emailAddress = required.regex(z.regexes.email, {
   error: "must be an email address",
 });
 
+/** `address`, or `Display name <address>`, the two forms Resend accepts. */
+const emailSender = required.refine(
+  (value) =>
+    z.regexes.email.test(value.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] ?? value),
+  { error: "must be an email address, or a name and <address>" },
+);
+
 const httpsAddress = required.refine(
   (value) => {
     try {
@@ -59,7 +66,7 @@ const emailSinkEnv = z.object({
   SITE_ENV: siteEnv,
   ENQUIRY_SINK: z.literal("email"),
   RESEND_API_KEY: required,
-  ENQUIRY_EMAIL_FROM: required,
+  ENQUIRY_EMAIL_FROM: emailSender,
   ENQUIRY_EMAIL_TO: emailAddress,
 });
 
