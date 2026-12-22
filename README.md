@@ -86,8 +86,9 @@ The `email` sink sends each enquiry as one plain-text email through Resend's
 HTTP API, with Reply-To set to the enquirer. It needs `RESEND_API_KEY`,
 `ENQUIRY_EMAIL_FROM` and `ENQUIRY_EMAIL_TO`. To send a real one from your
 machine, put `ENQUIRY_SINK=email` and those three in `.dev.vars` (gitignored)
-and run `pnpm preview`. Do not use `.env.local`: the Workers build copies its
-values into the Worker, so `pnpm run deploy` refuses while that file exists.
+and run `pnpm preview`. Do not use `.env.local` or any other `.env` file: the
+Workers build copies their values into the Worker, so `pnpm run deploy`
+refuses while any `.env*` file except `.env.example` exists.
 On the deployed Worker the key is a secret, set with `wrangler secret put`.
 
 ## Testing

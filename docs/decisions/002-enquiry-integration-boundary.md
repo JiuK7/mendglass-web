@@ -126,11 +126,14 @@ logs and API records, is kept in the United States whatever the region. So:
 sending domain. It lives only as a Worker secret
 (`wrangler secret put RESEND_API_KEY`, with `--env production` once Brief 13
 adds that environment) and, for local testing with `pnpm preview`, in the
-gitignored `.dev.vars`. It never goes in `.env.local`: the OpenNext build
-copies that file's values into the Worker (`.open-next/cloudflare/next-env.mjs`),
-so a deploy would upload the key inside the code. `pnpm run deploy` refuses
-to run while `.env.local` exists (added after the code audit,
-22 December 2026).
+gitignored `.dev.vars`. It never goes in `.env.local` or any other `.env`
+file: the OpenNext build copies their values into its output
+(`.open-next/cloudflare/next-env.mjs`), so a deploy would upload the key
+inside the code. `pnpm run deploy` refuses to run while any `.env*` file
+except `.env.example` exists (added after the code audit, 22 December 2026).
+`.dev.vars` is not copied. Tested on 22 December 2026 with
+`@opennextjs/cloudflare` 1.20.17: after a build, a fake value in `.dev.vars`
+was nowhere in `.open-next/`, while one in a temporary `.env` was found.
 
 ### 3. Exit criteria for the interim sink
 

@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "if [ -e .env.local ]; then echo 'Deploy refused: .env.local exists and its values would be built into the Worker. Move them to .dev.vars and delete .env.local.' >&2; exit 1; fi; opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy": "for f in .env*; do if [ -e \"$f\" ] && [ \"$f\" != .env.example ]; then echo \"Deploy refused: $f exists and its values could be built into the Worker. Move them to .dev.vars and delete $f.\" >&2; exit 1; fi; done; opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
