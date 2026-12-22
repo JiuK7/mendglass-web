@@ -4,7 +4,7 @@
 // leaving the page, and moves keyboard focus to the result.
 
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -189,10 +189,24 @@ export function EnquiryForm() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Every attempt that ends sets a new state object, so focus moves to the
-  // result each time, even when the same errors come back.
-  useEffect(() => {
+  // result each time, even when the same errors come back. A layout effect
+  // runs in the same step that shows the result, never a moment later.
+  useLayoutEffect(() => {
     resultRef.current?.focus();
   }, [state]);
+
+  // With Cache Components, Next.js hides this page when the visitor follows a
+  // link away, and keeps its state for their return. This cleanup runs as the
+  // page is hidden, so an old result is not shown, or focused, again. What was
+  // typed stays in the fields. An enquiry still being sent is left alone, so
+  // its result is not lost.
+  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  useLayoutEffect(() => {
+    return () =>
+      setState((current) =>
+        current.kind === "pending" ? current : { kind: "editing" },
+      );
+  }, []);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();

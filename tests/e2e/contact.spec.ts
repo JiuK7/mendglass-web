@@ -163,3 +163,93 @@ for (const width of [320, 360, 390, 768, 1440]) {
     ).toBe(0);
   });
 }
+
+// Next.js keeps a page's state when the visitor follows a link away from it.
+test.describe("leaving by a link and coming back", () => {
+  async function leaveAndReturn(page: Page) {
+    await page.getByRole("link", { name: "Mendglass home" }).click();
+    await expect(page).toHaveURL("/");
+    await page.getByRole("link", { name: "Discuss your website" }).click();
+    await expect(page).toHaveURL("/contact");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Tell Mendglass about your restaurant's website.",
+    );
+  }
+
+  test("after success, shows an empty form", async ({ page }) => {
+    await page.goto("/contact");
+    await fillIn(page);
+    await sendButton(page).click();
+    await expect(focusedResult(page, success)).toBeVisible();
+
+    await leaveAndReturn(page);
+
+    await expect(sendButton(page)).toBeVisible();
+    await expect(page.getByRole("heading", { name: success })).toHaveCount(0);
+    await expect(page.getByLabel("Your name")).toHaveValue("");
+    await expect(page.getByLabel("A little more detail")).toHaveValue("");
+    await expect(page.getByLabel("A new website")).not.toBeChecked();
+  });
+
+  for (const [label, heading] of [
+    ["a field error", "Please check the highlighted fields."],
+    ["a failed send", "Your enquiry couldn't be sent just now."],
+  ]) {
+    test(`after ${label}, keeps the text but not the message or focus`, async ({
+      page,
+    }) => {
+      await page.route("**/api/enquiry", (route) =>
+        route.fulfill({ status: 503, json: { status: "unavailable" } }),
+      );
+      await page.goto("/contact");
+      await fillIn(page);
+      if (label === "a field error") {
+        await page.getByLabel("Email address").fill("ada");
+      }
+      await sendButton(page).click();
+      await expect(focusedResult(page, heading)).toBeVisible();
+
+      // Recorded as it happens: focus on a message that then disappears
+      // would leave no trace afterwards.
+      await page.evaluate(() => {
+        document.addEventListener("focusin", (event) => {
+          if ((event.target as Element).closest("form")) {
+            document.documentElement.dataset.formFocused = "yes";
+          }
+        });
+      });
+      await leaveAndReturn(page);
+
+      await expect(sendButton(page)).toBeVisible();
+      await expect(page.getByRole("heading", { name: heading })).toHaveCount(0);
+      await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
+      await expect(page.getByLabel("Your name")).toHaveValue("Ada Lovelace");
+      await expect(page.getByLabel("A new website")).toBeChecked();
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-form-focused",
+      );
+    });
+  }
+
+  test("while sending, still shows the result", async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/enquiry", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/contact");
+    await fillIn(page);
+    await sendButton(page).click();
+    await expect(page.getByRole("button", { name: "Sending…" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Mendglass home" }).click();
+    await expect(page).toHaveURL("/");
+    const answer = page.waitForResponse("**/api/enquiry");
+    release();
+    await (await answer).finished();
+    await page.getByRole("link", { name: "Discuss your website" }).click();
+
+    await expect(page.getByRole("heading", { name: success })).toBeVisible();
+  });
+});
