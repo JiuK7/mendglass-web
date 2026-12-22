@@ -1,0 +1,165 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Brief 7: the contact page and its form. The server under test uses the
+// test sink (playwright.config.ts), so nothing is delivered anywhere.
+
+const success = "Thank you. Your enquiry has been sent.";
+
+async function fillIn(page: Page) {
+  await page.getByLabel("Your name").fill("Ada Lovelace");
+  await page.getByLabel("Email address").fill("ada@example.com");
+  await page
+    .getByLabel("Restaurant or business name")
+    .fill("The Analytical Kitchen");
+  await page.getByLabel("A new website").check();
+  await page
+    .getByLabel("A little more detail")
+    .fill("We would like a new website.");
+}
+
+const sendButton = (page: Page) =>
+  page.getByRole("button", { name: "Send enquiry" });
+
+/** The focused box or message that holds this heading. */
+const focusedResult = (page: Page, heading: string) =>
+  page.locator(":focus").filter({
+    has: page.getByRole("heading", { name: heading }),
+  });
+
+test("the header link reaches the contact page", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .locator("header")
+    .getByRole("link", { name: "Discuss your website" })
+    .click();
+
+  await expect(page).toHaveURL("/contact");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tell Mendglass about your restaurant's website.",
+  );
+});
+
+test("an empty submission shows errors, and a summary link goes to its field", async ({
+  page,
+}) => {
+  await page.goto("/contact");
+  await sendButton(page).click();
+
+  await expect(
+    focusedResult(page, "Please check the highlighted fields."),
+  ).toBeVisible();
+  await expect(page.locator("#name-error")).toHaveText("Enter your name.");
+
+  await page.getByRole("link", { name: "Choose what you'd like" }).click();
+  await expect(page.getByLabel("A new website")).toBeFocused();
+});
+
+test("pasted text over the limit is kept, with a message", async ({ page }) => {
+  await page.goto("/contact");
+  await fillIn(page);
+  const long = "a".repeat(2001);
+  await page.getByLabel("A little more detail").fill(long);
+  await sendButton(page).click();
+
+  await expect(page.locator("#description-error")).toHaveText(
+    "Keep this to 2,000 characters or fewer.",
+  );
+  await expect(page.getByLabel("A little more detail")).toHaveValue(long);
+});
+
+test("a valid submission succeeds, once, with no third-party requests", async ({
+  page,
+  baseURL,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+
+  await page.goto("/contact");
+  await fillIn(page);
+  const answer = page.waitForResponse("**/api/enquiry");
+  await sendButton(page).dblclick();
+
+  expect((await answer).status()).toBe(200);
+  await expect(focusedResult(page, success)).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(0);
+
+  expect(requests.filter((url) => url.endsWith("/api/enquiry"))).toHaveLength(
+    1,
+  );
+  const origin = new URL(baseURL!).origin;
+  expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);
+});
+
+test("a 503 shows the retry message and keeps what was typed", async ({
+  page,
+}) => {
+  await page.route("**/api/enquiry", (route) =>
+    route.fulfill({ status: 503, json: { status: "unavailable" } }),
+  );
+  await page.goto("/contact");
+  await fillIn(page);
+  await sendButton(page).click();
+
+  await expect(
+    focusedResult(page, "Your enquiry couldn't be sent just now."),
+  ).toBeVisible();
+  await expect(page.getByLabel("Your name")).toHaveValue("Ada Lovelace");
+  await expect(page.getByLabel("A new website")).toBeChecked();
+
+  await page.unroute("**/api/enquiry");
+  await sendButton(page).click();
+  await expect(focusedResult(page, success)).toBeVisible();
+});
+
+test("the form can be completed with the keyboard alone", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(sendButton(page)).toBeEnabled();
+  const { keyboard } = page;
+
+  // Skip link, wordmark, header link, email link, then the first field.
+  for (let i = 0; i < 5; i++) await keyboard.press("Tab");
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  await keyboard.type("Ada Lovelace");
+  await keyboard.press("Tab");
+  await keyboard.type("ada@example.com");
+  await keyboard.press("Tab");
+  await keyboard.type("The Analytical Kitchen");
+  await keyboard.press("Tab");
+  await keyboard.type("example.co.uk");
+  await keyboard.press("Tab");
+  await keyboard.press("Space");
+  await keyboard.press("ArrowDown");
+  await expect(
+    page.getByLabel("Redesigning an existing website"),
+  ).toBeChecked();
+  await keyboard.press("Tab");
+  await expect(page.getByLabel("A little more detail")).toBeFocused();
+  await keyboard.type("Our menu is hard to read on a phone.");
+  // The hidden honeypot is never reached: the next stop is the button.
+  await keyboard.press("Tab");
+  await expect(sendButton(page)).toBeFocused();
+  await keyboard.press("Enter");
+
+  await expect(focusedResult(page, success)).toBeVisible();
+});
+
+test("the honeypot is hidden", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.locator('input[name="subject"]')).toBeHidden();
+});
+
+for (const width of [320, 360, 390, 768, 1440]) {
+  test(`nothing scrolls sideways at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/contact");
+    await sendButton(page).click();
+    await expect(page.locator("#name-error")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+  });
+}
