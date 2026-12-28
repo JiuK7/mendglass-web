@@ -124,14 +124,16 @@ The tests cover:
 
 - what a visitor does on each page, including the enquiry form;
 - an accessibility scan (axe-core, WCAG 2.0 to 2.2, levels A and AA) of every
-  page and every state of the form, 390 and 1440 wide;
+  page and of the form when empty, with field errors, sending, failed and sent,
+  390 and 1440 wide;
 - no sideways scrolling on any page, 320 to 1440 wide;
 - the security headers, the 404 page and the links.
 
 The scan finds only some accessibility problems. Playwright's WebKit is close to
 Safari but is not Safari, so it does not replace a check on an iPhone. Safari's
 Tab key leaves links out by default; `tests/e2e/keyboard.ts` says how the tests
-allow for that.
+allow for that. On Windows, no key reaches links in Playwright's WebKit, so the
+test moves the focus itself there; CI on Linux presses real keys.
 
 Every pull request to `main`, and `main` after each merge, runs the same steps
 in GitHub Actions (`.github/workflows/ci.yml`): install with the frozen lockfile,
