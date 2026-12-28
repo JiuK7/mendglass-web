@@ -171,7 +171,7 @@ test("the form can be completed with the keyboard alone", async ({
   const { keyboard } = page;
 
   // Safari's Tab key skips links, radio buttons and buttons unless a setting
-  // is on; Option+Tab reaches everything.
+  // is on; on a Mac, Option+Tab reaches them all.
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
 
   // Skip link, wordmark, header link, email link, then the first field.
