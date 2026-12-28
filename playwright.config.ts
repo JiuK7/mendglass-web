@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3000;
+// Not 3000, where `pnpm dev` runs. A dev server may have real email settings,
+// so the tests must never send their enquiries to one.
+const port = 3100;
 const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
@@ -18,7 +20,9 @@ export default defineConfig({
   webServer: {
     command: `pnpm start --port ${port}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Always start a new server, so the settings below are the ones in use. If
+    // something already answers on the port, Playwright stops with an error.
+    reuseExistingServer: false,
     // A production build refuses to start without SITE_ENV (src/lib/env.ts).
     // ENQUIRY_SINK is set too, because a value in a local .env file would
     // otherwise apply and could send real email. Set here
