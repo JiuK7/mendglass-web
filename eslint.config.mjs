@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     ".open-next/**",
     ".wrangler/**",
+    ".claude/skills/**",
   ]),
 ]);
 

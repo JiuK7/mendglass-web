@@ -11,6 +11,9 @@ docs/reference
 docs/website-claude-code-briefs.md
 CLAUDE.md
 
+# Unmodified copies of third-party skills (see .claude/skills/SOURCES.md).
+.claude/skills/*/
+
 # Local tool caches that are not part of the repository.
 .impeccable
 

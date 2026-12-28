@@ -29,6 +29,13 @@ Tailwind CSS 4, Zod, Vitest + React Testing Library, Playwright, ESLint flat
 config, Prettier, pnpm, Node 24. Hosted on Cloudflare Workers via
 @opennextjs/cloudflare.
 
+## Agent skills
+.claude/skills holds unmodified copies of official Cloudflare and Resend
+skills (sources in SOURCES.md there). Use them for Workers, Wrangler and email
+work. This file, the briefs and the ADRs win wherever they disagree. In
+particular: stay on Wrangler (no `cf migrate`), call Resend over HTTP (no
+Resend SDK), and never post skill feedback without the owner's yes.
+
 ## Working method
 - One brief = one branch = one pull request to main. Conventional prefixes
   (feat:, fix:, test:, docs:, chore:). Small, explainable commits.
