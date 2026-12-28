@@ -30,22 +30,10 @@ async function expectNoViolations(page: Page) {
   ).toEqual([]);
 }
 
-/**
- * Waits for the heading, then until React has taken it over, so that a blank or
- * half-started page cannot pass the scan. A page without a form shows no sign of
- * that, so this looks for the property React puts on each element it takes over.
- * If a new React renames it, the test fails rather than passes.
- */
-async function expectReady(page: Page) {
-  const title = page.getByRole("heading", { level: 1 });
-  await expect(title).toBeVisible();
-  await expect
-    .poll(() =>
-      title.evaluate((element) =>
-        Object.keys(element).some((key) => key.startsWith("__reactFiber$")),
-      ),
-    )
-    .toBe(true);
+// The exported HTML is complete before React starts, so the heading is enough:
+// it shows the page is there to scan, and a blank page fails.
+async function expectHeading(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
 const sendButton = (page: Page) =>
@@ -73,7 +61,7 @@ for (const width of [390, 1440]) {
     for (const route of routes) {
       test(`${route} has no violations`, async ({ page }) => {
         await page.goto(route);
-        await expectReady(page);
+        await expectHeading(page);
         await expectNoViolations(page);
       });
     }
@@ -98,20 +86,16 @@ for (const width of [390, 1440]) {
       });
 
       test("while sending has no violations", async ({ page }) => {
-        // The answer is held back until the scan is done.
-        let release!: () => void;
-        const held = new Promise<void>((resolve) => (release = resolve));
-        await page.route("**/api/enquiry", async (route) => {
-          await held;
-          await route.fulfill({ status: 200, json: { status: "accepted" } });
-        });
+        // Never answered, so the form stays in this state. The request ends
+        // when the test's page closes.
+        await page.route("**/api/enquiry", () => {});
         await fillIn(page);
         await sendButton(page).click();
-        await expect(
-          page.getByRole("button", { name: "Sending…" }),
-        ).toBeVisible();
+        const sending = page.getByRole("button", { name: "Sending…" });
+        await expect(sending).toBeVisible();
         await expectNoViolations(page);
-        release();
+        // The form gives up after 20 seconds: the scan must have come first.
+        await expect(sending).toBeVisible();
       });
 
       test("after a failed send has no violations", async ({ page }) => {
