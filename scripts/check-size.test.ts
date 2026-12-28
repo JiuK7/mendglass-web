@@ -87,6 +87,25 @@ describe("measureSite", () => {
   });
 
   it.each([
+    ["capitals", `<link rel="PRELOAD" as="Script" href="/a.js">`],
+    ["a list", `<link rel="preload prefetch" as="script" href="/a.js">`],
+    ["a module list", `<link rel="x ModulePreload" href="/a.js">`],
+  ])("counts an early fetch whose rel is in %s", (_, html) => {
+    const { pages } = measure({ "index.html": html, "a.js": "x()" });
+
+    expect(pages[0].js).toBe(gzipped("x()"));
+  });
+
+  it("names the page it stopped on", () => {
+    expect(() =>
+      measure({
+        "index.html": "",
+        "work/one.html": `<script src='/a.js'></script>`,
+      }),
+    ).toThrow("work/one.html: cannot count");
+  });
+
+  it.each([
     [
       "a type it does not know",
       `<script type="application/javascript" src="/a.js"></script>`,

@@ -79,13 +79,15 @@ function pageScriptSize(html, read) {
     const attributes = attributesOf(text);
     // Only a preload or modulepreload can fetch a script.
     if (!/preload/i.test(attributes.get("rel") ?? "")) continue;
-    const rel = valueOf(attributes, "rel");
+    // rel is a list of words, and browsers ignore their case.
+    const rel = valueOf(attributes, "rel").toLowerCase().split(/\s+/);
     const early =
-      rel === "modulepreload" ||
-      (rel === "preload" && valueOf(attributes, "as") === "script");
+      rel.includes("modulepreload") ||
+      (rel.includes("preload") &&
+        valueOf(attributes, "as")?.toLowerCase() === "script");
     if (!early) continue;
     const href = valueOf(attributes, "href");
-    if (!href) throw cannotCount(`a ${rel} link with no address`);
+    if (!href) throw cannotCount("an early fetch with no address");
     files.add(fileFor(href));
   }
 
@@ -102,10 +104,13 @@ export function measureSite(files, read) {
   const sorted = [...files].sort();
   const pages = sorted
     .filter((file) => file.endsWith(".html"))
-    .map((page) => ({
-      page,
-      js: pageScriptSize(read(page).toString("utf8"), read),
-    }));
+    .map((page) => {
+      try {
+        return { page, js: pageScriptSize(read(page).toString("utf8"), read) };
+      } catch (error) {
+        throw new Error(`${page}: ${error.message}`, { cause: error });
+      }
+    });
   if (pages.length === 0) throw new Error("no pages to measure");
 
   const styles = sorted
