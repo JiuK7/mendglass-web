@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { noKeyReachesLinks } from "./keyboard";
+import { widths } from "./routes";
 import { slowConnection } from "./slow-connection";
 
 // Brief 7: the contact page and its form. The server under test uses the
@@ -207,7 +208,7 @@ test("the honeypot is hidden", async ({ page }) => {
   await expect(page.locator('input[name="subject"]')).toBeHidden();
 });
 
-for (const width of [320, 360, 390, 768, 1440]) {
+for (const width of widths) {
   test(`nothing scrolls sideways at ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/contact");

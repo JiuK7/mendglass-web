@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { pressTab } from "./keyboard";
+import { routes, widths } from "./routes";
 
 // Brief 4: the site-wide layout (skip link, header, footer) on a real page.
 
@@ -175,3 +176,20 @@ test.describe("font weights", () => {
     expect(weight).toBe("500");
   });
 });
+
+for (const route of routes) {
+  test(`${route} never scrolls sideways`, async ({ page }) => {
+    await page.goto(route);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+        `pixels of sideways scrolling at ${width} wide`,
+      ).toBe(0);
+    }
+  });
+}
