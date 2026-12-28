@@ -34,6 +34,7 @@ test("the layout files exist", () => {
       "src/components/layout/Header.tsx",
       "src/components/layout/SkipLink.tsx",
       "src/components/ui/Button.tsx",
+      "src/components/ui/SiteLink.tsx",
     ]),
   );
 });

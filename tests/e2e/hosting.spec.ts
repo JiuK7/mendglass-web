@@ -46,3 +46,38 @@ test("build files are cached for a year, pages are not", async ({
   );
   expect(await cacheControl("/")).toBe("public, max-age=0, must-revalidate");
 });
+
+// In Next.js 16.5.2 and 16.5.3 this left the new page blank when the link had
+// been prefetched, so SiteLink switches prefetching off (ADR 006).
+test("a link opens its page even when its background request fails", async ({
+  page,
+}) => {
+  // The contact page's content, in any of the files Next.js may ask for. The
+  // _tree file, a list of the page's parts, is let through: the page stayed
+  // blank only when the list arrived and the content then failed.
+  const content = /\/contact(?!.*_tree).*\.txt/;
+  let failRequests!: () => void;
+  const clicked = new Promise<void>((resolve) => (failRequests = resolve));
+  let failures = 0;
+  await page.route(content, async (route) => {
+    await clicked;
+    failures++;
+    await route.abort();
+  });
+
+  await page.goto("/");
+  // A prefetch starts just after the page loads. If there is one, click while
+  // it is still on its way.
+  await page.waitForRequest(content, { timeout: 1_000 }).catch(() => {});
+  await page
+    .locator("header")
+    .getByRole("link", { name: "Discuss your website" })
+    .click();
+  failRequests();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tell Mendglass about your restaurant's website.",
+  );
+  // Guards the test itself: something must have failed.
+  expect(failures).toBeGreaterThan(0);
+});

@@ -8,6 +8,20 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Formatting belongs to Prettier; switch off any rule that would fight it.
   prettier,
+  {
+    // SiteLink is the one place that may use next/link.
+    ignores: ["src/components/ui/SiteLink.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "next/link",
+          message:
+            "Use SiteLink from @/components/ui/SiteLink. It never prefetches (docs/decisions/006-static-export.md).",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
