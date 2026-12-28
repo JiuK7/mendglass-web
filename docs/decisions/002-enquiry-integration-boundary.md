@@ -3,7 +3,13 @@
 Status: **accepted**. Proposed in Brief 5 and accepted when its pull request
 was merged, 17 November 2026. Brief 6 (17 November 2026) adds the email sink
 and the sending region (section 2); Brief 22 records when the interim sink's
-exit criteria are met.
+exit criteria are met. **Partly replaced by [ADR 006](006-static-export.md),
+28 December 2026:** `worker/index.ts` answers the endpoint on Cloudflare
+(`route.server.ts` does in `pnpm dev`). The start-up check is gone. With a wrong
+environment the pages load, enquiries get 503 and so does `GET /api/enquiry`.
+`pnpm preview` gets `SITE_ENV` from `wrangler.jsonc`, and `pnpm run deploy` no
+longer refuses when a `.env*` file exists, because the build no longer copies
+those values.
 
 ## Context
 
@@ -199,7 +205,7 @@ section when the criteria are met.
   The live site gets its own Wrangler environment (Brief 13, owner's
   decision 17 November 2026): an `env.production` block with
   `SITE_ENV=production` and `ENQUIRY_SINK=email`, deployed with
-  `pnpm run deploy -- --env production`, only from `main`. The top-level
+  `pnpm run deploy --env production`, only from `main`. The top-level
   `preview` value is left as it is. Cloudflare's Environments page (read
   17 November 2026) says an environment deploys as a separate Worker named
   `<name>-<environment>` (here `mendglass-web-production`), that `vars` are

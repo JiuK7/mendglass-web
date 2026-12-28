@@ -26,8 +26,8 @@ restaurant websites. Also the owner's software-engineering portfolio piece.
 ## Stack
 Next.js 16 App Router, React (version required by Next), TypeScript strict,
 Tailwind CSS 4, Zod, Vitest + React Testing Library, Playwright, ESLint flat
-config, Prettier, pnpm, Node 24. Hosted on Cloudflare Workers via
-@opennextjs/cloudflare.
+config, Prettier, pnpm, Node 24. Built as a static export and hosted on
+Cloudflare Workers, with one Worker for /api/enquiry (ADR 006).
 
 ## Agent skills
 .claude/skills holds unmodified copies of official Cloudflare and Resend
