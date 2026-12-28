@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pressTab } from "./keyboard";
+import { routes, widths } from "./routes";
 
 // Brief 4: the site-wide layout (skip link, header, footer) on a real page.
 
@@ -10,6 +12,7 @@ test("the page language is British English", async ({ page }) => {
 test.describe("skip link", () => {
   test("is the first focusable element and appears when focused", async ({
     page,
+    browserName,
   }) => {
     await page.goto("/");
     const skipLink = page.getByRole("link", { name: "Skip to content" });
@@ -18,7 +21,7 @@ test.describe("skip link", () => {
     const hidden = await skipLink.boundingBox();
     expect(hidden!.width).toBeLessThanOrEqual(1);
 
-    await page.keyboard.press("Tab");
+    await pressTab(page, browserName);
     await expect(skipLink).toBeFocused();
 
     const shown = await skipLink.boundingBox();
@@ -27,9 +30,12 @@ test.describe("skip link", () => {
     expect(shown!.y).toBeGreaterThanOrEqual(0);
   });
 
-  test("moves keyboard focus to the main content", async ({ page }) => {
+  test("moves keyboard focus to the main content", async ({
+    page,
+    browserName,
+  }) => {
     await page.goto("/");
-    await page.keyboard.press("Tab");
+    await pressTab(page, browserName);
     await page.keyboard.press("Enter");
 
     await expect(page.locator("main")).toBeFocused();
@@ -84,11 +90,11 @@ test.describe("footer", () => {
 
 // Tab through the page and return every element that received focus, in
 // order, until focus leaves the page or comes back round.
-async function tabThroughPage(page: Page) {
+async function tabThroughPage(page: Page, browserName: string) {
   const seen: string[] = [];
   const results = [];
   for (let i = 0; i < 50; i++) {
-    await page.keyboard.press("Tab");
+    await pressTab(page, browserName);
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
@@ -115,11 +121,12 @@ async function tabThroughPage(page: Page) {
 for (const width of [390, 1440]) {
   test(`every control shows a focus ring and is at least 44px at ${width} wide`, async ({
     page,
+    browserName,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
 
-    const controls = await tabThroughPage(page);
+    const controls = await tabThroughPage(page, browserName);
     // At least the skip link, the wordmark and the two contact links.
     expect(controls.length).toBeGreaterThanOrEqual(4);
 
@@ -169,3 +176,20 @@ test.describe("font weights", () => {
     expect(weight).toBe("500");
   });
 });
+
+for (const route of routes) {
+  test(`${route} never scrolls sideways`, async ({ page }) => {
+    await page.goto(route);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+        `pixels of sideways scrolling at ${width} wide`,
+      ).toBe(0);
+    }
+  });
+}
