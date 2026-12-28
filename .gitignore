@@ -158,10 +158,13 @@ next-env.d.ts
 # Local tool caches that are not part of the repository.
 /.impeccable/
 
-# Cloudflare / OpenNext build output and local secrets.
-/.open-next/
+# Cloudflare build output and local secrets.
 /.wrangler/
 .dev.vars*
+
+# Left by the OpenNext adapter, removed in ADR 006. An old copy on a machine can
+# hold secrets, so it stays ignored.
+/.open-next/
 
 # graphify
 graphify-out/

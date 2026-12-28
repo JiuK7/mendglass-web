@@ -45,3 +45,17 @@ export function sinkFor(env: ServerEnv): EnquirySink {
       throw new Error("The n8n enquiry sink is not built yet.");
   }
 }
+
+/**
+ * The sink the environment names, chosen on each delivery. On Cloudflare the
+ * environment is filled in when the first request arrives, after this file may
+ * already have loaded. If the environment is wrong, delivery fails and the
+ * visitor is asked to try again.
+ */
+export function sinkFromEnvironment(readEnv: () => ServerEnv): EnquirySink {
+  return {
+    async deliver(enquiry, meta, signal) {
+      await sinkFor(readEnv()).deliver(enquiry, meta, signal);
+    },
+  };
+}

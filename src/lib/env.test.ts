@@ -67,7 +67,7 @@ describe("a production build must say which environment it is", () => {
   // The failure this prevents: the live site with SITE_ENV forgotten would
   // otherwise default to development, allow the test sink, and answer every
   // enquiry "accepted" while delivering none.
-  it("refuses to start with neither SITE_ENV nor ENQUIRY_SINK set", () => {
+  it("refuses an environment with nothing set", () => {
     expect(failure({}, "production").message).toContain(siteEnvRequired);
   });
 

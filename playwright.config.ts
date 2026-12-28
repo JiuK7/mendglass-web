@@ -16,17 +16,16 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Tests run against the production build, so run `pnpm build` first.
+  // Tests run against what is deployed: the built files and the Worker, in
+  // Cloudflare's own runtime on this machine. Run `pnpm build` first. No
+  // account or login is used.
   webServer: {
-    command: `pnpm start --port ${port}`,
+    // --var wins over .dev.vars, where ENQUIRY_SINK=email would send real
+    // email from the tests.
+    command: `pnpm exec wrangler dev --port ${port} --var SITE_ENV:preview --var ENQUIRY_SINK:test`,
     url: baseURL,
-    // Always start a new server, so the settings below are the ones in use. If
+    // Always start a new server, so the settings above are the ones in use. If
     // something already answers on the port, Playwright stops with an error.
     reuseExistingServer: false,
-    // A production build refuses to start without SITE_ENV (src/lib/env.ts).
-    // ENQUIRY_SINK is set too, because a value in a local .env file would
-    // otherwise apply and could send real email. Set here
-    // rather than in CI, so local runs and CI start the server the same way.
-    env: { SITE_ENV: "preview", ENQUIRY_SINK: "test" },
   },
 });
