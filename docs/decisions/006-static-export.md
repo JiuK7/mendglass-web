@@ -137,6 +137,12 @@ safe: reduce what the Worker loads (most of it is Zod) and measure again.
   machine that deploys, so ADR 002's rule could no longer rest on it.
 - Typed text is kept in memory, so a full page load clears it. That includes a
   link whose request failed.
+- The browser checks every file again on each full page load. That is about 12
+  small requests, 6 KiB in total, and nothing is downloaded twice. Following a
+  link does not repeat them. A year-long cache for `/_next/static/` would avoid
+  the checks, but Cloudflare applies such a rule to "not found" answers too. A
+  browser that once missed a script then kept the contact form switched off on
+  later visits.
 - `sitemap.ts` and `robots.ts` are written at build time. They need
   `export const dynamic = "force-static"`, and `SITE_ENV` must be right when
   the site is **built**.

@@ -122,7 +122,7 @@ The reasons are in ADRs 004 and 006.
 | `pnpm run deploy` | Builds the site and deploys to Cloudflare (needs `wrangler login`) |
 
 Configuration: `wrangler.jsonc` (the Worker and how files are served) and
-`public/_headers` (security and cache headers).
+`public/_headers` (security headers).
 Local Workers values go in `.dev.vars`, which is gitignored.
 
 Deploy from macOS or Linux only. On Windows, `next build` gives some of the

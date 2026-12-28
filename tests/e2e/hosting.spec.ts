@@ -29,22 +29,30 @@ for (const path of ["/", "/contact", image, "/no-such-page"]) {
   });
 }
 
-test("build files are cached for a year, pages are not", async ({
+// If a page asks for a script the host does not have, for example while a new
+// version is going live, the browser must not remember that answer. If it did,
+// the contact form would stay switched off on every later visit.
+test("no answer is reused without asking the host again", async ({
   page,
   request,
 }) => {
-  await page.goto("/");
-  const stylesheet = await page
-    .locator('link[rel="stylesheet"]')
+  await page.goto("/contact");
+  const script = await page
+    .locator('script[src^="/_next/static/"]')
     .first()
-    .getAttribute("href");
+    .getAttribute("src");
 
-  const cacheControl = async (path: string) =>
-    (await request.get(path)).headers()["cache-control"];
-  expect(await cacheControl(stylesheet!)).toBe(
-    "public,max-age=31536000,immutable",
-  );
-  expect(await cacheControl("/")).toBe("public, max-age=0, must-revalidate");
+  for (const [path, status] of [
+    ["/_next/static/chunks/no-such-file.js", 404],
+    [script!, 200],
+    ["/contact", 200],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(status);
+    expect(response.headers()["cache-control"], path).toBe(
+      "public, max-age=0, must-revalidate",
+    );
+  }
 });
 
 // In Next.js 16.5.2 and 16.5.3 this left the new page blank when the link had
