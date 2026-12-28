@@ -136,7 +136,9 @@ safe: reduce what the Worker loads (most of it is Zod) and measure again.
 - The Worker always requires `SITE_ENV`. Wrangler copies `NODE_ENV` from the
   machine that deploys, so ADR 002's rule could no longer rest on it.
 - Typed text is kept in memory, so a full page load clears it. That includes a
-  link whose request failed.
+  link whose own request failed. If an enquiry was being sent at that moment, it
+  still arrives (`keepalive` in `EnquiryForm.tsx`), but the visitor sees no
+  result: the form is empty when they come back. They may send it again.
 - The browser checks every file again on each full page load. That is about 12
   small requests, 6 KiB in total, and nothing is downloaded twice. Following a
   link does not repeat them. A year-long cache for `/_next/static/` would avoid

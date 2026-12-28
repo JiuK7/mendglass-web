@@ -42,6 +42,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Hydration**: the moment React starts running in the browser and takes over the ready-made HTML the server sent; until then buttons that need JavaScript do nothing.
 - **Indirect package**: a package this project does not name itself, but gets because one of its own packages needs it.
 - **Interface**: in TypeScript, a description of what something must provide without saying how; each sink provides `deliver()` in its own way.
+- **keepalive**: an option on a web request that lets it finish even if the page that sent it is closed or replaced; the contact form uses it.
 - **Link component**: Next.js's own link (`next/link`), which moves between pages without a full page load; this site uses it only through `SiteLink`.
 - **Lint**: an automatic check that finds likely mistakes and formatting slips in code without running it.
 - **Live region**: a part of a page whose changes a screen reader reads out by itself (`aria-live`); the form uses one to say "Sending…".

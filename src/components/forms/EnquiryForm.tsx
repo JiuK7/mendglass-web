@@ -60,6 +60,9 @@ async function send(values: Record<string, unknown>): Promise<FormState> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
       signal: AbortSignal.timeout(RESPONSE_TIMEOUT_MS),
+      // Lets the enquiry arrive even if the visitor follows a link meanwhile
+      // and the browser has to load the whole page. Otherwise it is cancelled.
+      keepalive: true,
     });
     const body = (await response.json()) as EnquiryResponseBody;
     if (response.ok && body.status === "accepted") return { kind: "sent" };

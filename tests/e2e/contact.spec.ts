@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import { text } from "node:stream/consumers";
 import { expect, test, type Page } from "@playwright/test";
 
 // Brief 7: the contact page and its form. The server under test uses the
@@ -323,5 +325,59 @@ test.describe("leaving by a link and coming back", () => {
     await page.getByRole("link", { name: "Discuss your website" }).click();
 
     await expect(page.getByRole("heading", { name: success })).toBeVisible();
+  });
+
+  test("while sending, still arrives when the link becomes a full page load", async ({
+    page,
+    baseURL,
+  }, testInfo) => {
+    // Stands in for a slow connection. The enquiry waits here, then goes on to
+    // the real endpoint unless the browser has cancelled it. Playwright's own
+    // events can't show this: they report it as cancelled either way.
+    let arrivals = 0;
+    const answers: number[] = [];
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const slowConnection = createServer(async (request, response) => {
+      const body = await text(request);
+      arrivals++;
+      await held;
+      if (response.destroyed) return;
+      const answer = await fetch(`${baseURL}/api/enquiry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      answers.push(answer.status);
+      response.end(await answer.text());
+    });
+    // One port for each test running at the same time.
+    const port = 3110 + testInfo.parallelIndex;
+    await new Promise<void>((resolve) => slowConnection.listen(port, resolve));
+
+    try {
+      await page.route("**/api/enquiry", (route) =>
+        route.continue({ url: `http://localhost:${port}/api/enquiry` }),
+      );
+      // The link's own request fails, so the browser loads the whole page.
+      await page.route(/\.txt/, (route) => route.abort());
+
+      await page.goto("/contact");
+      await fillIn(page);
+      await sendButton(page).click();
+      await expect.poll(() => arrivals).toBe(1);
+
+      const fullPageLoad = page.waitForEvent("load");
+      await page.getByRole("link", { name: "Mendglass home" }).click();
+      await fullPageLoad;
+      await expect(page).toHaveURL("/");
+      release();
+
+      await expect.poll(() => answers).toEqual([200]);
+      expect(arrivals).toBe(1);
+    } finally {
+      slowConnection.close();
+      slowConnection.closeAllConnections();
+    }
   });
 });

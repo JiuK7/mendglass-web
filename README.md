@@ -102,8 +102,8 @@ On the deployed Worker the key is a secret, set with `wrangler secret put`.
 
 Run `pnpm build` before `pnpm test:e2e`. The end-to-end tests serve the built
 files and the Worker with `wrangler dev`, which is Cloudflare's own runtime on
-your machine. They use port 3100 and always the test sink, so they never send
-email. `pnpm format` rewrites files with Prettier.
+your machine. They use port 3100, and one test also uses a port from 3110 up.
+They always use the test sink, so they never send email. `pnpm format` rewrites files with Prettier.
 
 Every pull request to `main` runs the same steps in GitHub Actions
 (`.github/workflows/ci.yml`): install with the frozen lockfile, lint,
