@@ -24,7 +24,7 @@ Added 28 December 2026. The briefs below are unchanged. Where one disagrees with
 - **Brief 8, images.** Size images before the build. Nothing resizes them on a server.
 - **Brief 10, headers.** They are in `public/_headers`, for pages and files alike. `next.config.ts` cannot set them.
 - **Brief 10, `robots.ts` and `sitemap.ts`.** Both are fixed when the site is built, so `SITE_ENV=production` must be set for the production build, not only on the Worker.
-- **Brief 13, deploy command.** Use `pnpm run deploy --env production`, without the extra `--`. With it, Wrangler ignores the option and deploys the preview settings. Together with the point above: `SITE_ENV=production pnpm run deploy --env production`.
+- **Brief 13, deploy command.** Use `pnpm run deploy --env production`, without the extra `--`. With it, Wrangler ignores the option and deploys the preview settings. Together with the point above: `SITE_ENV=production pnpm run deploy --env production`. Add the `env.production` block to `wrangler.jsonc` first. Until it exists, Wrangler only warns and then deploys the preview settings.
 
 ---
 

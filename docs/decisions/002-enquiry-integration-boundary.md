@@ -205,12 +205,14 @@ section when the criteria are met.
   The live site gets its own Wrangler environment (Brief 13, owner's
   decision 17 November 2026): an `env.production` block with
   `SITE_ENV=production` and `ENQUIRY_SINK=email`, deployed with
-  `pnpm run deploy --env production`, only from `main`. The top-level
-  `preview` value is left as it is. Cloudflare's Environments page (read
-  17 November 2026) says an environment deploys as a separate Worker named
-  `<name>-<environment>` (here `mendglass-web-production`), that `vars` are
-  not inherited from the top level and must be repeated in the block, and
-  that commands take `--env` to act on it, so its secrets are set with
+  `pnpm run deploy --env production`, only from `main` and only once that block
+  exists: without it, Wrangler warns but deploys the preview settings (seen in a
+  dry run, 28 December 2026). The top-level `preview` value is left as it is.
+  Cloudflare's Environments page (read 17 November 2026) says an environment
+  deploys as a separate Worker named `<name>-<environment>` (here
+  `mendglass-web-production`), that `vars` are not inherited from the top
+  level and must be repeated in the block, and that commands take `--env` to
+  act on it, so its secrets are set with
   `wrangler secret put <NAME> --env production`.
 
 - **How "refuses to start" works.** `src/instrumentation.ts` validates the

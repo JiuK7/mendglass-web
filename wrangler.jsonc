@@ -30,7 +30,9 @@
   // The endpoint refuses enquiries without SITE_ENV (docs/decisions/002).
   // This top-level Worker stays a preview. Brief 13 adds an env.production
   // block with SITE_ENV=production and ENQUIRY_SINK=email, deployed with
-  // `pnpm run deploy --env production`, and leaves this value alone.
+  // `pnpm run deploy --env production`, and leaves this value alone. Don't run
+  // that command before the block exists: Wrangler only warns, then deploys
+  // these preview settings.
   "vars": {
     "SITE_ENV": "preview",
   },
