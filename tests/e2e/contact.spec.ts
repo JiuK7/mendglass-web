@@ -219,7 +219,8 @@ for (const width of [320, 360, 390, 768, 1440]) {
   });
 }
 
-// Next.js keeps a page's state when the visitor follows a link away from it.
+// Following a link removes the contact page. The form keeps what was typed, and
+// an enquiry being sent, in memory (src/components/forms/kept-enquiry.ts).
 test.describe("leaving by a link and coming back", () => {
   async function leaveAndReturn(page: Page) {
     await page.getByRole("link", { name: "Mendglass home" }).click();
@@ -285,6 +286,22 @@ test.describe("leaving by a link and coming back", () => {
       );
     });
   }
+
+  test("stores nothing on the visitor's device", async ({ page, context }) => {
+    await page.goto("/contact");
+    await fillIn(page);
+    await leaveAndReturn(page);
+    await expect(page.getByLabel("Your name")).toHaveValue("Ada Lovelace");
+
+    expect(await context.cookies()).toEqual([]);
+    expect(
+      await page.evaluate(async () => [
+        localStorage.length,
+        sessionStorage.length,
+        (await indexedDB.databases()).length,
+      ]),
+    ).toEqual([0, 0, 0]);
+  });
 
   test("while sending, still shows the result", async ({ page }) => {
     let release!: () => void;

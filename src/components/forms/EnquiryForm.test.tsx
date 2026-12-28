@@ -3,11 +3,15 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { HONEYPOT_FIELD } from "@/lib/validation/enquiry";
 import { EnquiryForm } from "./EnquiryForm";
+import { keptEnquiry } from "./kept-enquiry";
 
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
+  // Each test starts as a fresh page load.
+  keptEnquiry.values = {};
+  keptEnquiry.sending = undefined;
 });
 
 afterEach(() => {
@@ -210,5 +214,38 @@ describe("failure keeps everything typed and can be retried", () => {
     fetchMock.mockResolvedValueOnce(Response.json({ status: "accepted" }));
     submit();
     await screen.findByRole("heading", { name: /^Thank you/ });
+  });
+});
+
+// Following a link removes the contact page, and coming back builds it again.
+// tests/e2e/contact.spec.ts does the same with real links.
+describe("leaving the page and coming back", () => {
+  test("keeps text typed before React was running", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(<EnquiryForm />);
+    // A slow phone: the visitor types into the ready-made HTML. React never
+    // sees an event for this.
+    screen.getByLabelText<HTMLInputElement>("Your name").value = "Ada";
+
+    render(<EnquiryForm />, { container, hydrate: true }).unmount();
+    render(<EnquiryForm />);
+
+    expect(screen.getByLabelText("Your name")).toHaveValue("Ada");
+  });
+
+  test("shows a failure that arrived while away, with the text", async () => {
+    let answer!: (response: Response) => void;
+    fetchMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = render(<EnquiryForm />);
+    fillIn();
+    submit();
+
+    unmount();
+    answer(Response.json({ status: "unavailable" }, { status: 503 }));
+    render(<EnquiryForm />);
+
+    expect(await resultWithHeading(failureHeading)).toHaveFocus();
+    expectNothingLost();
   });
 });
