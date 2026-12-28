@@ -11,16 +11,21 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Agent skill**: a folder of instructions that Claude Code reads before a certain kind of work, here in `.claude/skills`.
 - **API key**: a secret code that lets the site use a service such as Resend; whoever holds it can act as the site, so it is never committed.
 - **App Router**: the Next.js way of building a site in which each folder under `src/app` becomes a page address.
+- **axe-core**: a program that checks a page for common accessibility problems; the end-to-end tests run it on every page.
 - **Branch protection**: a GitHub setting that blocks merging into `main` until required checks pass.
+- **Browser engine**: the part of a browser that turns a page's code into what you see; Chromium (Chrome, Edge), Gecko (Firefox) and WebKit (Safari) are the three in use.
 - **Bundle**: the packed-up server code uploaded to the host when the site is deployed.
 - **Cache Components**: a Next.js setting that builds each page ahead of time unless the page says it needs live data; off since ADR 006, because a static export cannot use it yet.
 - **Canonical origin**: the one official address of the site (`https://mendglass.com`), kept in `src/lib/site.ts`; full page addresses are built from it.
 - **CI (continuous integration)**: checks that run automatically on GitHub for every pull request.
 - **Client component**: a piece of a page whose code is sent to the visitor's browser and runs there; marked with `"use client"` at the top of the file.
+- **Commit hash**: the long code that names one exact commit; CI names each GitHub Action by it, because a version tag can be moved to different code.
 - **Content Security Policy (CSP)**: a response header that tells the browser what a page may load, run or be embedded in, so an attack has less to work with.
 - **Contrast ratio**: how much lighter one colour is than another, from 1:1 (identical) to 21:1 (black on white); accessibility rules set minimums.
 - **Corepack**: a tool that ships with Node.js and installs the package manager version a project asks for.
+- **CORS preflight**: a request the browser sends first, asking another website whether the real request is allowed.
 - **CPU time**: the time a server spends actually computing a response, not counting time spent waiting.
+- **Dependabot**: GitHub's service that opens pull requests proposing newer versions of packages and actions.
 - **Design token**: a named value, such as a brand colour or a radius, defined once in `src/styles/globals.css` and used everywhere by name.
 - **DKIM**: a signature added to each email that lets the receiving server check it really came from the sending domain and was not changed.
 - **DNS**: the internet's address book; a domain's DNS records say which servers handle its website and its email, and prove who may send mail for it.
@@ -35,6 +40,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Font CDN**: a third-party server that hosts fonts for many sites, such as Google Fonts; this site does not use one.
 - **Full page load**: when the browser fetches and starts a whole new page, clearing anything held in memory; a link normally avoids this by fetching only the page data.
 - **GitHub Actions**: GitHub's service that runs the CI checks, set up in `.github/workflows/`.
+- **gzip**: a common way of compressing files before they are sent; the size limits are measured after it.
 - **Header injection**: an attack that hides a line break in a value so that the rest of it becomes an extra email header, such as a hidden extra recipient.
 - **Honeypot**: a form field hidden from people; only bots fill it in, so a filled one marks the submission as spam.
 - **HTTP API**: a service you use by sending web requests to an address, as the site does with Resend, instead of through a mail server connection.
@@ -78,6 +84,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Typecheck**: an automatic check that finds places where code uses the wrong kind of value, without running it.
 - **Unit test**: a fast test that checks one small piece of code on its own, without opening a browser.
 - **User-Agent**: a request header that names the program making the request; Resend refuses requests without one.
+- **WCAG (Web Content Accessibility Guidelines)**: the standard for accessible websites, with three levels; this site checks against A and AA.
 - **WebKit**: the browser engine inside Safari on iPhone and Mac; Playwright has a desktop build of it for tests, which is close to Safari but not the same.
 - **Worker**: a small program that runs on Cloudflare's servers when a request needs code; here, only for `/api/enquiry`.
 - **Worker secret**: a setting stored encrypted by Cloudflare and given to the Worker when it runs, set with `wrangler secret put`, never written in a file.

@@ -50,7 +50,7 @@ Requirements:
 nvm use
 corepack enable
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
+pnpm exec playwright install chromium firefox webkit
 pnpm dev
 ```
 
@@ -92,24 +92,54 @@ On the deployed Worker the key is a secret, set with `wrangler secret put`.
 
 ## Testing
 
-| Command          | What it does                                              |
-| ---------------- | --------------------------------------------------------- |
-| `pnpm lint`      | ESLint (Next.js Core Web Vitals rules) and Prettier check |
-| `pnpm typecheck` | Generates route types, then `tsc --noEmit` in strict mode |
-| `pnpm test`      | Vitest unit and component tests (`src`, `worker`)         |
-| `pnpm build`     | Production build                                          |
-| `pnpm test:e2e`  | Playwright against the built site (`tests/e2e`)           |
+| Command           | What it does                                                 |
+| ----------------- | ------------------------------------------------------------ |
+| `pnpm lint`       | ESLint (Next.js Core Web Vitals rules) and Prettier check    |
+| `pnpm typecheck`  | Generates route types, then `tsc --noEmit` in strict mode    |
+| `pnpm test`       | Vitest unit and component tests (`src`, `worker`, `scripts`) |
+| `pnpm build`      | Production build                                             |
+| `pnpm check:size` | Fails if a page sends the browser too much code              |
+| `pnpm test:e2e`   | Playwright against the built site (`tests/e2e`)              |
 
-Run `pnpm build` before `pnpm test:e2e`. The end-to-end tests serve the built
-files and the Worker with `wrangler dev`, which is Cloudflare's own runtime on
-your machine. They use port 3100, and one test also uses a port from 3110 up.
-They always use the test sink, so they never send email. `pnpm format` rewrites
-files with Prettier.
+Run `pnpm build` before `pnpm check:size` and `pnpm test:e2e`: both read
+`out/`. `pnpm format` rewrites files with Prettier.
 
-Every pull request to `main` runs the same steps in GitHub Actions
-(`.github/workflows/ci.yml`): install with the frozen lockfile, lint,
-typecheck, unit tests, build, a trial bundle of the Worker, then the Playwright
-tests in Chromium. If those fail, the Playwright report is attached to the run.
+The size limits are compressed (gzip): 200 KiB of JavaScript for each page,
+counting only what that page's HTML loads, and 20 KiB for each CSS file.
+
+The end-to-end tests serve the built files and the Worker with `wrangler dev`,
+which is Cloudflare's own runtime on your machine. They use port 3100, and one
+test starts a second server on any free port. They always use the test sink, so
+they never send email.
+
+They run in three browser engines: Chromium (Chrome and Edge), Firefox and
+WebKit (Safari). To run one engine, or one file:
+
+```bash
+pnpm test:e2e --project=webkit
+pnpm test:e2e accessibility.spec.ts --project=firefox
+```
+
+The tests cover:
+
+- what a visitor does on each page, including the enquiry form;
+- an accessibility scan (axe-core, WCAG 2.0 to 2.2, levels A and AA) of every
+  page and every state of the form, 390 and 1440 wide;
+- no sideways scrolling on any page, 320 to 1440 wide;
+- the security headers, the 404 page and the links.
+
+The scan finds only some accessibility problems. Playwright's WebKit is close to
+Safari but is not Safari, so it does not replace a check on an iPhone. Safari's
+Tab key leaves links out by default; `tests/e2e/keyboard.ts` says how the tests
+allow for that.
+
+Every pull request to `main`, and `main` after each merge, runs the same steps
+in GitHub Actions (`.github/workflows/ci.yml`): install with the frozen lockfile,
+lint, typecheck, unit tests, build, the size limit, a trial bundle of the Worker,
+then the Playwright tests. If those fail, the Playwright report is attached to
+the run.
+
+Dependabot (`.github/dependabot.yml`) proposes newer versions once a month.
 
 ## Deployment
 
