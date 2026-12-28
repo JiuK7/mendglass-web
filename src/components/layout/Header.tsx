@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { SiteLink } from "@/components/ui/SiteLink";
 import { layoutCopy } from "@/content/layout";
 
 // Site header: the wordmark, linking home, and the "Discuss your website"
@@ -8,7 +8,10 @@ export function Header() {
   return (
     <header>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5 py-4 md:px-8">
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-sm">
+        <SiteLink
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-sm"
+        >
           {/*
            * A plain <img>, not next/image: the wordmark is a small SVG that
            * needs no resizing, and next/image is a client component, which
@@ -24,7 +27,7 @@ export function Header() {
             height={73}
             className="h-7 w-auto max-[374px]:h-6 md:h-8"
           />
-        </Link>
+        </SiteLink>
         <ButtonLink href="/contact">{layoutCopy.contactCta}</ButtonLink>
       </div>
     </header>

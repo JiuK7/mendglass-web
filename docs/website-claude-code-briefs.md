@@ -15,6 +15,19 @@ Tooling changes quickly. Where a brief says **check the current docs**, Claude C
 
 ---
 
+## Corrections since these were written
+
+Added 28 December 2026. The briefs below are unchanged. Where one disagrees with this list, this list wins.
+
+- **Hosting method.** The site is a static export, with one Worker for `/api/enquiry`. The OpenNext adapter is gone. See `docs/decisions/006-static-export.md`.
+- **Briefs 8 and 13, CPU time.** Don't measure CPU time for pages: no code runs for them. ADR 006 has the rule for the endpoint.
+- **Brief 8, images.** Size images before the build. Nothing resizes them on a server.
+- **Brief 10, headers.** They are in `public/_headers`, for pages and files alike. `next.config.ts` cannot set them.
+- **Brief 10, `robots.ts` and `sitemap.ts`.** Both are fixed when the site is built, so `SITE_ENV=production` must be set for the production build, not only on the Worker.
+- **Brief 13, deploy command.** Use `pnpm run deploy --env production`, without the extra `--`. With it, Wrangler ignores the option and deploys the preview settings. Together with the point above: `SITE_ENV=production pnpm run deploy --env production`. Add the `env.production` block to `wrangler.jsonc` first. Until it exists, Wrangler only warns and then deploys the preview settings.
+
+---
+
 ## Standing rules (save as `CLAUDE.md`)
 
 Revised 16 Nov 2026: adds the stop-and-ask rule, the end-of-task report format and the glossary rule. The older line "Add a dependency only if the brief names it or you justify it in the PR" is removed because it contradicted the stop-and-ask rule (found in the pull request #1 review).

@@ -1,32 +1,38 @@
-// Cloudflare Workers configuration for the OpenNext adapter.
-// See docs/decisions/004-hosting-cloudflare-workers.md.
+// Cloudflare Workers configuration.
+// See docs/decisions/004-hosting-cloudflare-workers.md and
+// docs/decisions/006-static-export.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mendglass-web",
-  // The Worker that OpenNext generates. Do not change unless the build
-  // output changes.
-  "main": ".open-next/worker.js",
+  // Runs for the enquiry endpoint only. Pages never reach it.
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-16",
-  // nodejs_compat is required by the adapter. global_fetch_strictly_public
-  // stops server-side fetch from reaching private network addresses.
+  // nodejs_compat puts "vars" and secrets in process.env, where
+  // worker/index.ts reads them. global_fetch_strictly_public stops the
+  // endpoint's fetch from reaching private network addresses.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Build files and public/ are served directly, without running the Worker.
-  // Prerendered pages are stored here too; the Worker reads them.
   "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
+    // What `pnpm build` writes. Served directly, without running the Worker.
+    "directory": "out",
+    // An unknown path gets 404.html with status 404.
+    "not_found_handling": "404-page",
+    // The one path that runs the Worker. Adding a pattern here makes
+    // its requests count against the free plan's CPU and daily limits.
+    "run_worker_first": ["/api/enquiry"],
   },
-  // Workers Logs, so CPU time per request can be read in the dashboard.
+  // Workers Logs, so each enquiry's outcome can be read in the dashboard.
   "observability": {
     "enabled": true,
   },
   // Plain (non-secret) variables, applied on every deploy. Wrangler replaces
   // variables set in the dashboard with these, so this file is the one place
   // to change them. Secrets are set with `wrangler secret put`, never here.
-  // A built copy refuses to start without SITE_ENV (docs/decisions/002).
+  // The endpoint refuses enquiries without SITE_ENV (docs/decisions/002).
   // This top-level Worker stays a preview. Brief 13 adds an env.production
   // block with SITE_ENV=production and ENQUIRY_SINK=email, deployed with
-  // `pnpm run deploy -- --env production`, and leaves this value alone.
+  // `pnpm run deploy --env production`, and leaves this value alone. Don't run
+  // that command before the block exists: Wrangler only warns, then deploys
+  // these preview settings.
   "vars": {
     "SITE_ENV": "preview",
   },

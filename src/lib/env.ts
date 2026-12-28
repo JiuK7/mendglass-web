@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// The server environment, validated once at start-up (src/instrumentation.ts)
-// and again whenever the enquiry route picks a sink. Reference/02 section 11
-// asks for it here, validated with Zod.
+// The server environment, validated on each delivery and whenever the endpoint
+// is asked if it is ready (worker/index.ts). Reference/02 section 11 asks for
+// it here, validated with Zod.
 //
 // Error messages name the variable and the problem, never its value, so a
 // secret can never reach a log through them.
@@ -114,10 +114,9 @@ export class ServerEnvError extends Error {
 
 /**
  * Whether SITE_ENV may be left out and default to `development`: only under
- * `next dev` (NODE_ENV=development) and Vitest (NODE_ENV=test). `next build`
- * and `next start` set NODE_ENV=production, so every built copy of the site,
- * on any host, must say what it is. Anything else, including no NODE_ENV at
- * all, counts as a production build.
+ * `next dev` (NODE_ENV=development) and Vitest (NODE_ENV=test). Every built
+ * copy of the site, on any host, must say what it is. Anything else, including
+ * no NODE_ENV at all, counts as a production build.
  *
  * NODE_ENV only decides whether SITE_ENV is required. It never makes the
  * site production; only SITE_ENV=production does.
@@ -130,10 +129,11 @@ function mayDefaultSiteEnv(nodeEnv: string | undefined): boolean {
  * Validates a set of environment variables. An empty value counts as unset.
  * ENQUIRY_SINK defaults to `test`, so nothing is ever delivered anywhere real
  * by accident. In `next dev` and tests SITE_ENV defaults to `development`, so
- * a fresh clone runs with no setup; a production build has no default and
- * refuses to start without it.
+ * a fresh clone runs with no setup; a production build has no default and is
+ * refused without it.
  *
- * `nodeEnv` is the build's NODE_ENV. getServerEnv passes the real one.
+ * `nodeEnv` is the build's NODE_ENV. getServerEnv passes the real one, and the
+ * Worker always passes "production".
  *
  * Throws ServerEnvError if anything is missing or wrong.
  */
@@ -164,10 +164,7 @@ export function parseServerEnv(
   return result.data;
 }
 
-/** The current server environment, read from `process.env`. */
+/** The current server environment under `pnpm dev` and in tests. */
 export function getServerEnv(): ServerEnv {
-  // Written out in full so the bundler can replace process.env.NODE_ENV with
-  // the build's value; a built copy then counts as production even on a host
-  // that does not set NODE_ENV when it runs.
   return parseServerEnv(process.env, process.env.NODE_ENV);
 }

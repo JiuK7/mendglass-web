@@ -1,7 +1,10 @@
 # 001: Stack and rendering
 
 Status: accepted, 16 November 2026 (scaffold). To be finalised with the
-documentation step once the thin slice is built.
+documentation step once the thin slice is built. **Partly replaced by
+[ADR 006](006-static-export.md), 28 December 2026:** Cache Components and
+Partial Prefetching are off, Next.js, React and Wrangler have newer versions,
+and Playwright runs against `wrangler dev`.
 
 ## Context
 

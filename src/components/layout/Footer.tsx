@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink } from "@/components/ui/SiteLink";
 import { layoutCopy } from "@/content/layout";
 
 // Site footer (reference/01 section 5.8). The Privacy link is left out under
@@ -10,12 +10,12 @@ export function Footer() {
   return (
     <footer className="border-t border-neutral-light">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-5 py-8 text-body-sm text-neutral-dark md:px-8">
-        <Link
+        <SiteLink
           href="/contact"
           className="inline-flex min-h-11 items-center underline"
         >
           {contact}
-        </Link>
+        </SiteLink>
         <span aria-hidden="true">·</span>
         <p>{location}</p>
         <span aria-hidden="true">·</span>

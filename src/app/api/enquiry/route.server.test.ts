@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "./route";
+import { POST } from "./route.server";
 
-// route.ts only wires the handler to the sink the environment names. The
+// route.server.ts only wires the handler to the sink the environment names. The
 // response rules themselves are tested in handler.test.ts.
 
 const valid = {

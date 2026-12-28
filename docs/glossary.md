@@ -5,17 +5,19 @@ Alphabetical. Terms about this codebase and its tools only.
 
 - **Abort signal**: a message handed to code that is waiting on something slow, telling it to stop; the enquiry route sends one after 8 seconds.
 - **Accessible name**: the name a screen reader announces for a link or button, such as "Mendglass home" for the wordmark link.
-- **Adapter**: a tool that reshapes the Next.js build output so it runs on a particular host, here `@opennextjs/cloudflare`.
+- **Adapter**: a tool that reshapes the Next.js build output so it runs on a particular host; the site used OpenNext's until ADR 006 made it unnecessary.
 - **ADR (architecture decision record)**: a short document that records one decision and the reasons for it.
+- **Advisory**: a public notice that a version of a package has a security problem, and which version fixes it; `pnpm audit` checks for them.
 - **Agent skill**: a folder of instructions that Claude Code reads before a certain kind of work, here in `.claude/skills`.
 - **API key**: a secret code that lets the site use a service such as Resend; whoever holds it can act as the site, so it is never committed.
 - **App Router**: the Next.js way of building a site in which each folder under `src/app` becomes a page address.
 - **Branch protection**: a GitHub setting that blocks merging into `main` until required checks pass.
 - **Bundle**: the packed-up server code uploaded to the host when the site is deployed.
-- **Cache Components**: a Next.js setting that builds each page ahead of time unless the page says it needs live data.
+- **Cache Components**: a Next.js setting that builds each page ahead of time unless the page says it needs live data; off since ADR 006, because a static export cannot use it yet.
 - **Canonical origin**: the one official address of the site (`https://mendglass.com`), kept in `src/lib/site.ts`; full page addresses are built from it.
 - **CI (continuous integration)**: checks that run automatically on GitHub for every pull request.
 - **Client component**: a piece of a page whose code is sent to the visitor's browser and runs there; marked with `"use client"` at the top of the file.
+- **Content Security Policy (CSP)**: a response header that tells the browser what a page may load, run or be embedded in, so an attack has less to work with.
 - **Contrast ratio**: how much lighter one colour is than another, from 1:1 (identical) to 21:1 (black on white); accessibility rules set minimums.
 - **Corepack**: a tool that ships with Node.js and installs the package manager version a project asks for.
 - **CPU time**: the time a server spends actually computing a response, not counting time spent waiting.
@@ -31,15 +33,17 @@ Alphabetical. Terms about this codebase and its tools only.
 - **fetch**: the built-in way for server or browser code to make a web request; the email sink uses it to call Resend.
 - **Focus ring**: the outline that shows which link or button the keyboard is on.
 - **Font CDN**: a third-party server that hosts fonts for many sites, such as Google Fonts; this site does not use one.
+- **Full page load**: when the browser fetches and starts a whole new page, clearing anything held in memory; a link normally avoids this by fetching only the page data.
 - **GitHub Actions**: GitHub's service that runs the CI checks, set up in `.github/workflows/`.
 - **Header injection**: an attack that hides a line break in a value so that the rest of it becomes an extra email header, such as a hidden extra recipient.
 - **Honeypot**: a form field hidden from people; only bots fill it in, so a filled one marks the submission as spam.
 - **HTTP API**: a service you use by sending web requests to an address, as the site does with Resend, instead of through a mail server connection.
 - **HTTP status code**: the three-digit number a server sends with each response, such as 200 (success) or 503 (temporarily unavailable, try again).
 - **Hydration**: the moment React starts running in the browser and takes over the ready-made HTML the server sent; until then buttons that need JavaScript do nothing.
-- **Instrumentation hook**: `src/instrumentation.ts`; Next.js runs its `register()` once when a server starts, before it answers any request.
+- **Indirect package**: a package this project does not name itself, but gets because one of its own packages needs it.
 - **Interface**: in TypeScript, a description of what something must provide without saying how; each sink provides `deliver()` in its own way.
-- **Link component**: Next.js's own link (`next/link`); it fetches the next page in the background so moving between pages is faster, at the cost of a small script.
+- **keepalive**: an option on a web request that lets it finish even if the page that sent it is closed or replaced; the contact form uses it.
+- **Link component**: Next.js's own link (`next/link`), which moves between pages without a full page load; this site uses it only through `SiteLink`.
 - **Lint**: an automatic check that finds likely mistakes and formatting slips in code without running it.
 - **Live region**: a part of a page whose changes a screen reader reads out by itself (`aria-live`); the form uses one to say "Sending…".
 - **Lockfile**: the file that pins exact package versions (`pnpm-lock.yaml`).
@@ -47,23 +51,27 @@ Alphabetical. Terms about this codebase and its tools only.
 - **NODE_ENV**: a standard setting that says how the code is being run: `development` under `next dev`, `test` in unit tests, `production` in a build; Next.js writes it into the built code.
 - **Normalisation**: tidying input into one standard form before it is used, such as trimming spaces and lower-casing an email address.
 - **OFL (SIL Open Font Licence)**: the free licence Instrument Sans uses; it lets us ship the font files if the licence text goes with them.
-- **OpenNext**: the open-source project that makes the Next.js build run on hosts other than Vercel.
+- **OpenNext**: the open-source project that makes the Next.js build run on hosts other than Vercel; used here until ADR 006.
+- **Page data**: the small file a link fetches so that Next.js can show the next page without a full page load, such as `/contact.txt`.
 - **pnpm**: the package manager, the tool that downloads the code packages this project depends on.
-- **Prefetch**: when the browser downloads the next page's files in the background, before the visitor clicks its link.
+- **Prefetch**: when the browser downloads the next page's files in the background, before the visitor clicks its link; switched off on this site (ADR 006).
 - **Preview deployment**: a temporary copy of the site, built from a branch, at its own web address.
 - **Primitive**: a small basic building block, such as the button, that other parts of the site reuse instead of restyling their own.
-- **Production build**: the optimised copy of the site that `next build` makes; it is what runs under `next start`, `pnpm preview` and on Cloudflare, even when that copy serves a preview.
+- **Production build**: the optimised copy of the site that `next build` writes to `out/`; it is what runs under `pnpm preview` and on Cloudflare, even when that copy serves a preview.
+- **Readiness check**: `GET /api/enquiry`, which answers 204 when the endpoint's settings can be used and 503 when they cannot; it sends nothing.
 - **Reply-To**: an email header that says where replies should go; on enquiry emails it is the enquirer, so pressing Reply answers them.
 - **Request ID**: a random code given to each request and returned in its response, so one request can be found in the logs without logging personal data.
 - **Resend**: the email-sending service the email sink uses to deliver each enquiry to the studio inbox.
-- **Route handler**: a Next.js `route.ts` file that answers requests to an address with data instead of a page; here, `POST /api/enquiry`.
+- **Route handler**: a Next.js file that answers requests to an address with data instead of a page; here `route.server.ts`, which only `pnpm dev` uses.
 - **Scaffold**: the bare starting project that every later step builds on.
 - **SDK (software development kit)**: a ready-made code library a service offers for using it; this site calls Resend directly with `fetch` instead.
+- **Security headers**: response headers that switch on the browser's own protections, such as always using HTTPS; set in `public/_headers`.
 - **Server Component**: a piece of a page that runs only on the server, so its code is never sent to the visitor's browser.
 - **Sink**: where an enquiry is delivered (test, email or n8n); the route only knows the shared interface, so the destination can change without touching it.
 - **Skip link**: a link that is hidden until you press Tab; it is the first thing on the page and lets keyboard users jump past the header to the content.
 - **SPF**: a DNS record listing which servers may send email for a domain, so receiving servers can reject forgeries.
 - **Static asset**: a ready-made file (image, stylesheet, script) the host sends as it is, without running any code.
+- **Static export**: a Next.js build that writes every page as a plain file, so the host can serve the site without running any code.
 - **Strict mode**: the TypeScript setting that turns on its most thorough checks.
 - **Stub**: a temporary stand-in for a piece of code, kept minimal until the real version is built.
 - **Touch target**: the area of a link or button that responds to a tap or click; on this site at least 44 by 44 pixels.
@@ -71,8 +79,9 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Unit test**: a fast test that checks one small piece of code on its own, without opening a browser.
 - **User-Agent**: a request header that names the program making the request; Resend refuses requests without one.
 - **WebKit**: the browser engine inside Safari on iPhone and Mac; Playwright has a desktop build of it for tests, which is close to Safari but not the same.
-- **Worker**: a small program that runs on Cloudflare's servers for each request; here, the site's server code.
+- **Worker**: a small program that runs on Cloudflare's servers when a request needs code; here, only for `/api/enquiry`.
 - **Worker secret**: a setting stored encrypted by Cloudflare and given to the Worker when it runs, set with `wrangler secret put`, never written in a file.
+- **Workers runtime**: the program that runs Workers on Cloudflare; `wrangler dev` runs the same one on your own machine.
 - **workers.dev**: a free Cloudflare web address for a Worker, used before a custom domain is attached.
 - **Wrangler**: Cloudflare's command-line tool for running and deploying Workers.
 - **Wrangler environment**: a named copy of the Worker's settings in `wrangler.jsonc`, such as `production`, deployed with `--env` as a separate Worker.

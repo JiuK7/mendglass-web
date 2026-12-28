@@ -8,8 +8,9 @@ import {
   type HelpType,
 } from "@/lib/validation/enquiry";
 
-// POST /api/enquiry, independent of where enquiries go. route.ts passes in
-// the real sink; tests pass in failing or slow ones (Brief 5).
+// POST /api/enquiry, independent of where enquiries go. worker/index.ts and
+// route.server.ts pass in the real sink; tests pass in failing or slow ones
+// (Brief 5).
 
 /** 16 KB. A full enquiry at every limit is well under 8 KB. */
 export const MAX_BODY_BYTES = 16 * 1024;

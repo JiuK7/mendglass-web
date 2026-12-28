@@ -45,3 +45,16 @@ export function sinkFor(env: ServerEnv): EnquirySink {
       throw new Error("The n8n enquiry sink is not built yet.");
   }
 }
+
+/**
+ * The sink the environment names, chosen on each delivery and not when this file
+ * loads. A wrong setting then fails that delivery, and the visitor is asked to
+ * try again. At load it would break the whole Worker, with no clear answer.
+ */
+export function sinkFromEnvironment(readEnv: () => ServerEnv): EnquirySink {
+  return {
+    async deliver(enquiry, meta, signal) {
+      await sinkFor(readEnv()).deliver(enquiry, meta, signal);
+    },
+  };
+}

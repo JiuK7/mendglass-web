@@ -27,11 +27,12 @@ import {
   type Enquiry,
   type EnquiryFieldErrors,
 } from "@/lib/validation/enquiry";
+import { keptEnquiry } from "./kept-enquiry";
 
 type FieldName = keyof Enquiry;
 type FieldMessages = Partial<Record<FieldName, string>>;
 
-type FormState =
+export type FormState =
   | { kind: "editing" | "pending" | "failed" | "sent" }
   | { kind: "invalid"; messages: FieldMessages };
 
@@ -59,6 +60,9 @@ async function send(values: Record<string, unknown>): Promise<FormState> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
       signal: AbortSignal.timeout(RESPONSE_TIMEOUT_MS),
+      // Lets the enquiry arrive even if the visitor follows a link meanwhile
+      // and the browser has to load the whole page. Otherwise it is cancelled.
+      keepalive: true,
     });
     const body = (await response.json()) as EnquiryResponseBody;
     if (response.ok && body.status === "accepted") return { kind: "sent" };
@@ -197,8 +201,12 @@ function HelpTypeField({ message }: { message?: string }) {
 }
 
 export function EnquiryForm() {
-  const [state, setState] = useState<FormState>({ kind: "editing" });
+  const [state, setState] = useState<FormState>(() => ({
+    kind: keptEnquiry.sending ? "pending" : "editing",
+  }));
+  const sent = state.kind === "sent";
   const hydrated = useHydrated();
+  const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Every attempt that ends sets a new state object, so focus moves to the
@@ -208,20 +216,42 @@ export function EnquiryForm() {
     resultRef.current?.focus();
   }, [state]);
 
-  // With Cache Components, Next.js hides this page when the visitor follows a
-  // link away, and keeps its state for their return. This cleanup runs as the
-  // page is hidden, so an old result is not shown, or focused, again. What was
-  // typed stays in the fields. An enquiry still being sent is left alone, so
-  // its result is not lost.
-  // https://nextjs.org/docs/app/guides/preserving-ui-state
+  // Keeps what was typed when the visitor follows a link away, and puts it back
+  // when they return. Reading the fields as they go, not on each change, also
+  // catches text typed before React was running. After a success there is
+  // nothing to keep.
   useLayoutEffect(() => {
-    return () =>
-      setState((current) =>
-        current.kind === "pending" ? current : { kind: "editing" },
-      );
-  }, []);
+    const form = formRef.current;
+    if (sent || !form) {
+      keptEnquiry.values = {};
+      return;
+    }
+    for (const [name, value] of Object.entries(keptEnquiry.values)) {
+      const field = form.elements.namedItem(name);
+      if (field && "value" in field) field.value = String(value);
+    }
+    return () => {
+      keptEnquiry.values = Object.fromEntries(new FormData(form));
+    };
+  }, [sent]);
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  // Shows the result once the answer arrives. If the visitor has left by then,
+  // the result waits in keptEnquiry until they are back. A layout effect stops
+  // listening as the page is removed, so no result is lost in between.
+  useLayoutEffect(() => {
+    if (state.kind !== "pending") return;
+    let onPage = true;
+    keptEnquiry.sending?.then((result) => {
+      if (!onPage) return;
+      keptEnquiry.sending = undefined;
+      setState(result);
+    });
+    return () => {
+      onPage = false;
+    };
+  }, [state]);
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     // The fields are not held in React state: the browser keeps what was
     // typed, so nothing is lost when sending fails.
@@ -233,12 +263,12 @@ export function EnquiryForm() {
       return;
     }
 
-    setState({ kind: "pending" });
     // The values as typed, with the honeypot. The server normalises them.
-    setState(await send(values));
+    keptEnquiry.sending = send(values);
+    setState({ kind: "pending" });
   }
 
-  if (state.kind === "sent") {
+  if (sent) {
     return (
       <div ref={resultRef} tabIndex={-1} className="self-start rounded-md">
         <h2 className="text-heading-2">{copy.success.heading}</h2>
@@ -253,7 +283,12 @@ export function EnquiryForm() {
   return (
     // noValidate: the schema does the checking, with the approved messages,
     // instead of the browser's own pop-ups.
-    <form noValidate onSubmit={handleSubmit} className="space-y-6">
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+      className="space-y-6"
+    >
       {(state.kind === "invalid" || state.kind === "failed") && (
         <div
           ref={resultRef}

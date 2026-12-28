@@ -1,6 +1,6 @@
 # 004: Hosting on Cloudflare Workers
 
-Status: **accepted: go on the free plan, with a stop rule**, 17 November 2026. Chosen by the owner after the measurements below (see "Verdict").
+Status: **accepted: go on the free plan, with a stop rule**, 17 November 2026. Chosen by the owner after the measurements below (see "Verdict"). **Partly replaced by [ADR 006](006-static-export.md), 28 December 2026:** the OpenNext adapter, its caching and the stop rule for page views. The choice of Cloudflare Workers on the free plan stands.
 
 ## Context
 

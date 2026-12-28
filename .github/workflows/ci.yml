@@ -42,15 +42,20 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # Runs `pnpm build`, then the Workers build that deploy uses, so a change
-      # that breaks only the Workers build fails here.
-      - name: Build (Next.js, then Workers)
-        run: pnpm exec opennextjs-cloudflare build
+      # Writes the whole site to out/ as files.
+      - name: Build
+        run: pnpm build
+
+      # Bundles the Worker as a deploy would, without deploying, so a change
+      # that breaks only the Worker fails here. Needs no Cloudflare login.
+      - name: Check the Worker bundle
+        run: pnpm exec wrangler deploy --dry-run
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: End-to-end smoke test (Chromium)
+      # Runs against out/ and the Worker, in Cloudflare's runtime.
+      - name: End-to-end tests (Chromium)
         id: e2e
         run: pnpm test:e2e
 

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ComponentProps } from "react";
+import { SiteLink } from "./SiteLink";
 
 // Button and link primitives (Brand System v1, section 10), for light
 // surfaces:
@@ -51,7 +51,7 @@ export function Button({
   );
 }
 
-type ButtonLinkProps = ComponentProps<typeof Link> & {
+type ButtonLinkProps = ComponentProps<typeof SiteLink> & {
   variant?: ButtonVariant;
 };
 
@@ -60,5 +60,5 @@ export function ButtonLink({
   className,
   ...props
 }: ButtonLinkProps) {
-  return <Link className={buttonClasses(variant, className)} {...props} />;
+  return <SiteLink className={buttonClasses(variant, className)} {...props} />;
 }
