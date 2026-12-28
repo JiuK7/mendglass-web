@@ -86,6 +86,24 @@ describe("measureSite", () => {
     ).toThrow("another site");
   });
 
+  it.each([
+    [
+      "a type it does not know",
+      `<script type="application/javascript" src="/a.js"></script>`,
+    ],
+    ["single quotes", `<script src='/a.js'></script>`],
+    ["no quotes", `<script src=/a.js></script>`],
+    [
+      "an early fetch in single quotes",
+      `<link rel='preload' as='script' href='/a.js'>`,
+    ],
+    ["an early fetch with no address", `<link rel="modulepreload">`],
+  ])("stops, not counting zero, at %s", (_, html) => {
+    expect(() => measure({ "index.html": html, "a.js": "x()" })).toThrow(
+      "cannot count",
+    );
+  });
+
   it("stops if there are no pages, so a wrong folder cannot pass", () => {
     expect(() => measure({})).toThrow("no pages");
   });

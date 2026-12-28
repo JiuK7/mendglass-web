@@ -4,7 +4,9 @@
 // For each page in out/ it adds up the JavaScript the page's HTML loads: the
 // script files it names, and the code written into the page itself. Each piece
 // is compressed with gzip, roughly as the host sends it. CSS is checked file by
-// file.
+// file. A script written in a form it cannot read stops the check, rather than
+// counting as nothing. A script that other code loads later is not in the HTML,
+// so it is not counted.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,11 +17,28 @@ export const CSS_LIMIT = 20 * 1024;
 
 const gzipped = (content) => gzipSync(content).length;
 
+function cannotCount(what) {
+  return new Error(`cannot count this script: ${what}`);
+}
+
+/** A tag's attributes by lower-case name, each with its value as written. */
+function attributesOf(text) {
+  const attribute = /([^\s=/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/g;
+  return new Map(
+    [...text.matchAll(attribute)].map(([, name, value = '""']) => [
+      name.toLowerCase(),
+      value,
+    ]),
+  );
+}
+
 /** An attribute's value, "" if it has none, undefined if it is not there. */
-function attribute(attributes, name) {
-  const match = new RegExp(`(?:^|\\s)${name}(?:="([^"]*)"|(?=\\s|/|$))`, "i");
-  const found = attributes.match(match);
-  return found ? (found[1] ?? "") : undefined;
+function valueOf(attributes, name) {
+  const value = attributes.get(name);
+  if (value === undefined) return undefined;
+  // Next.js writes double quotes. Anything else is not guessed at.
+  if (!value.startsWith('"')) throw cannotCount(`${name}=${value}`);
+  return value.slice(1, -1);
 }
 
 /** Turns an address in a page into a file name in the built site. */
@@ -36,13 +55,19 @@ function pageScriptSize(html, read) {
 
   const markup = html.replace(
     /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
-    (_, attributes, code) => {
+    (_, text, code) => {
+      const attributes = attributesOf(text);
       // Browsers from the last several years skip these.
-      if (attribute(attributes, "noModule") !== undefined) return "";
-      // A script of another type, such as JSON, is data, not code.
-      const type = attribute(attributes, "type");
-      if (type && !/^(module|text\/javascript)$/i.test(type)) return "";
-      const src = attribute(attributes, "src");
+      if (attributes.has("nomodule")) return "";
+      const type = valueOf(attributes, "type")?.toLowerCase();
+      // JSON is data, not code.
+      if (type === "application/json" || type === "application/ld+json") {
+        return "";
+      }
+      if (type && type !== "module" && type !== "text/javascript") {
+        throw cannotCount(`type="${type}"`);
+      }
+      const src = valueOf(attributes, "src");
       if (src === undefined) inline += code;
       else files.add(fileFor(src));
       return "";
@@ -50,12 +75,18 @@ function pageScriptSize(html, read) {
   );
 
   // Scripts the page asks the browser to fetch early.
-  for (const [, attributes] of markup.matchAll(/<link\b([^>]*)>/gi)) {
-    const rel = attribute(attributes, "rel");
+  for (const [, text] of markup.matchAll(/<link\b([^>]*)>/gi)) {
+    const attributes = attributesOf(text);
+    // Only a preload or modulepreload can fetch a script.
+    if (!/preload/i.test(attributes.get("rel") ?? "")) continue;
+    const rel = valueOf(attributes, "rel");
     const early =
       rel === "modulepreload" ||
-      (rel === "preload" && attribute(attributes, "as") === "script");
-    if (early) files.add(fileFor(attribute(attributes, "href")));
+      (rel === "preload" && valueOf(attributes, "as") === "script");
+    if (!early) continue;
+    const href = valueOf(attributes, "href");
+    if (!href) throw cannotCount(`a ${rel} link with no address`);
+    files.add(fileFor(href));
   }
 
   let size = inline ? gzipped(inline) : 0;
