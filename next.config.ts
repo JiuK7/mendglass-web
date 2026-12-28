@@ -19,6 +19,12 @@ export default function nextConfig(phase: string): NextConfig {
       phase === PHASE_DEVELOPMENT_SERVER
         ? ["server.ts", "tsx", "ts"]
         : ["tsx", "ts"],
+    // Both write instructions for AI agents into AGENTS.md on every
+    // `next dev`. This project keeps its own in CLAUDE.md. The second also
+    // turns off Next.js's reminder about security updates, so run
+    // `pnpm audit` for those.
+    agentRules: false,
+    experimental: { agentUpgrade: false },
     // Tailwind CSS 4 through its Turbopack loader (the create-next-app setup).
     turbopack: {
       rules: {
