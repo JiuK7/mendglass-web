@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+// Forward slashes on every system, so the paths below match on Windows too.
+import { join } from "node:path/posix";
 import { expect, test } from "vitest";
 
 // Brief 4: none of the layout files is a client component, so the layout adds
@@ -26,7 +27,7 @@ const files = [
 ];
 
 test("the layout files exist", () => {
-  expect(files.map((file) => relative(".", file))).toEqual(
+  expect(files).toEqual(
     expect.arrayContaining([
       "src/app/layout.tsx",
       "src/components/layout/Footer.tsx",
