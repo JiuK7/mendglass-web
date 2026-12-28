@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind reads every file for class names, including the agent skills. */
+@source not "../../.claude";
+
 /*
  * Mendglass design tokens (Brand System v1, sections 5 to 9 and 14).
  *

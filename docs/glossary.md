@@ -7,6 +7,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Accessible name**: the name a screen reader announces for a link or button, such as "Mendglass home" for the wordmark link.
 - **Adapter**: a tool that reshapes the Next.js build output so it runs on a particular host, here `@opennextjs/cloudflare`.
 - **ADR (architecture decision record)**: a short document that records one decision and the reasons for it.
+- **Agent skill**: a folder of instructions that Claude Code reads before a certain kind of work, here in `.claude/skills`.
 - **API key**: a secret code that lets the site use a service such as Resend; whoever holds it can act as the site, so it is never committed.
 - **App Router**: the Next.js way of building a site in which each folder under `src/app` becomes a page address.
 - **Branch protection**: a GitHub setting that blocks merging into `main` until required checks pass.
