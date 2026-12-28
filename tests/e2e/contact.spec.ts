@@ -1,6 +1,6 @@
-import { createServer } from "node:http";
-import { text } from "node:stream/consumers";
 import { expect, test, type Page } from "@playwright/test";
+import { noKeyReachesLinks } from "./keyboard";
+import { slowConnection } from "./slow-connection";
 
 // Brief 7: the contact page and its form. The server under test uses the
 // test sink (playwright.config.ts), so nothing is delivered anywhere.
@@ -174,7 +174,9 @@ test("the form can be completed with the keyboard alone", async ({
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
 
   // Skip link, wordmark, header link, email link, then the first field.
-  for (let i = 0; i < 5; i++) await keyboard.press(tab);
+  // On Windows, WebKit's Tab passes over the four links (keyboard.ts).
+  const stops = noKeyReachesLinks(browserName) ? 1 : 5;
+  for (let i = 0; i < stops; i++) await keyboard.press(tab);
   await expect(page.getByLabel("Your name")).toBeFocused();
   await keyboard.type("Ada Lovelace");
   await keyboard.press(tab);
@@ -330,54 +332,27 @@ test.describe("leaving by a link and coming back", () => {
   test("while sending, still arrives when the link becomes a full page load", async ({
     page,
     baseURL,
-  }, testInfo) => {
-    // Stands in for a slow connection. The enquiry waits here, then goes on to
-    // the real endpoint unless the browser has cancelled it. Playwright's own
-    // events can't show this: they report it as cancelled either way.
-    let arrivals = 0;
-    const answers: number[] = [];
-    let release!: () => void;
-    const held = new Promise<void>((resolve) => (release = resolve));
-    const slowConnection = createServer(async (request, response) => {
-      const body = await text(request);
-      arrivals++;
-      await held;
-      if (response.destroyed) return;
-      const answer = await fetch(`${baseURL}/api/enquiry`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-      });
-      answers.push(answer.status);
-      response.end(await answer.text());
-    });
-    // One port for each test running at the same time.
-    const port = 3110 + testInfo.parallelIndex;
-    await new Promise<void>((resolve) => slowConnection.listen(port, resolve));
-
+  }) => {
+    // Playwright's own events can't show whether the browser cancelled the
+    // enquiry: they report it as cancelled either way.
+    const connection = await slowConnection(baseURL!);
     try {
-      await page.route("**/api/enquiry", (route) =>
-        route.continue({ url: `http://localhost:${port}/api/enquiry` }),
-      );
-      // The link's own request fails, so the browser loads the whole page.
-      await page.route(/\.txt/, (route) => route.abort());
-
-      await page.goto("/contact");
+      await page.goto(`${connection.url}/contact`);
       await fillIn(page);
       await sendButton(page).click();
-      await expect.poll(() => arrivals).toBe(1);
+      await expect.poll(() => connection.enquiries.arrivals).toBe(1);
 
+      // The link's page data is cut off, so the browser loads the whole page.
       const fullPageLoad = page.waitForEvent("load");
       await page.getByRole("link", { name: "Mendglass home" }).click();
       await fullPageLoad;
-      await expect(page).toHaveURL("/");
-      release();
+      await expect(page).toHaveURL(`${connection.url}/`);
+      connection.release();
 
-      await expect.poll(() => answers).toEqual([200]);
-      expect(arrivals).toBe(1);
+      await expect.poll(() => connection.enquiries.answers).toEqual([200]);
+      expect(connection.enquiries.arrivals).toBe(1);
     } finally {
-      slowConnection.close();
-      slowConnection.closeAllConnections();
+      connection.close();
     }
   });
 });
