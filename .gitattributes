@@ -1,0 +1,6 @@
+# Store and check out text files with LF line endings on every system, so
+# Prettier gives the same answer on Windows as on macOS and Linux.
+* text=auto eol=lf
+
+# The approved source documents are kept exactly as they were supplied.
+docs/reference/* -text
