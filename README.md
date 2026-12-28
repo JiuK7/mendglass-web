@@ -79,8 +79,8 @@ the end-to-end tests.
 Each other sink needs its own variables. The endpoint also refuses every
 enquiry in production (`SITE_ENV=production`) with the test sink, and in any
 environment if a variable is missing or wrong. In the Workers runtime,
-`GET /api/enquiry` answers 204 when these settings are valid and 503 when they
-are not. The enquiry boundary is described in ADR 002.
+`GET /api/enquiry` answers 204 when these settings can be used and 503 when they
+cannot. The enquiry boundary is described in ADR 002.
 
 The `email` sink sends each enquiry as one plain-text email through Resend's
 HTTP API, with Reply-To set to the enquirer. It needs `RESEND_API_KEY`,
@@ -103,7 +103,8 @@ On the deployed Worker the key is a secret, set with `wrangler secret put`.
 Run `pnpm build` before `pnpm test:e2e`. The end-to-end tests serve the built
 files and the Worker with `wrangler dev`, which is Cloudflare's own runtime on
 your machine. They use port 3100, and one test also uses a port from 3110 up.
-They always use the test sink, so they never send email. `pnpm format` rewrites files with Prettier.
+They always use the test sink, so they never send email. `pnpm format` rewrites
+files with Prettier.
 
 Every pull request to `main` runs the same steps in GitHub Actions
 (`.github/workflows/ci.yml`): install with the frozen lockfile, lint,

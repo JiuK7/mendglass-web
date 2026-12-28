@@ -58,7 +58,7 @@ Alphabetical. Terms about this codebase and its tools only.
 - **Preview deployment**: a temporary copy of the site, built from a branch, at its own web address.
 - **Primitive**: a small basic building block, such as the button, that other parts of the site reuse instead of restyling their own.
 - **Production build**: the optimised copy of the site that `next build` writes to `out/`; it is what runs under `pnpm preview` and on Cloudflare, even when that copy serves a preview.
-- **Readiness check**: `GET /api/enquiry`, which answers 204 when the endpoint's settings are valid and 503 when they are not; it sends nothing.
+- **Readiness check**: `GET /api/enquiry`, which answers 204 when the endpoint's settings can be used and 503 when they cannot; it sends nothing.
 - **Reply-To**: an email header that says where replies should go; on enquiry emails it is the enquirer, so pressing Reply answers them.
 - **Request ID**: a random code given to each request and returned in its response, so one request can be found in the logs without logging personal data.
 - **Resend**: the email-sending service the email sink uses to deliver each enquiry to the studio inbox.

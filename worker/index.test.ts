@@ -62,6 +62,15 @@ describe("a wrong environment: enquiries are refused and GET says so", () => {
     // turn a Worker with SITE_ENV forgotten into a development copy, which
     // would accept every enquiry and deliver none.
     ["SITE_ENV forgotten", { SITE_ENV: "", NODE_ENV: "development" }],
+    // Every variable is right, but this sink is not built until Brief 22.
+    [
+      "a sink that cannot be used",
+      {
+        ENQUIRY_SINK: "n8n",
+        N8N_WEBHOOK_URL: "https://workflows.example.com/hook/test",
+        N8N_WEBHOOK_SECRET: "secret",
+      },
+    ],
   ])("%s", async (_label, variables) => {
     for (const [name, value] of Object.entries(variables)) {
       vi.stubEnv(name, value);

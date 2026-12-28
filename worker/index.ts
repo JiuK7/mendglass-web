@@ -1,6 +1,6 @@
 import { createEnquiryHandler } from "@/app/api/enquiry/handler";
 import { parseServerEnv } from "@/lib/env";
-import { sinkFromEnvironment } from "@/lib/integrations/enquiry-sink";
+import { sinkFor, sinkFromEnvironment } from "@/lib/integrations/enquiry-sink";
 
 // The only code that runs on Cloudflare. Pages and files are served without
 // it: wrangler.jsonc sends this Worker one path, /api/enquiry.
@@ -18,17 +18,17 @@ function readEnv() {
 const receiveEnquiry = createEnquiryHandler(sinkFromEnvironment(readEnv));
 
 /**
- * GET /api/enquiry says whether the environment is valid: 204 if it is, 503 if
- * not. It takes the place of a server's start-up check, for use after a deploy
- * and for uptime monitoring. It sends nothing, and only the log says what is
- * wrong.
+ * GET /api/enquiry says whether the settings can be used: 204 if they can, 503
+ * if a variable is wrong or the chosen sink is not built. It takes the place of
+ * a server's start-up check, for use after a deploy and for uptime monitoring.
+ * It sends nothing, and only the log says what is wrong.
  */
 function reportReadiness(): Response {
   try {
-    readEnv();
+    sinkFor(readEnv());
     return new Response(null, { status: 204 });
   } catch (error) {
-    // Names the variable and the problem, never its value (src/lib/env.ts).
+    // Names the variable or sink and the problem, never a value.
     console.error(String(error));
     return new Response(null, { status: 503 });
   }

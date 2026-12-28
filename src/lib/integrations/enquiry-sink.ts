@@ -47,10 +47,9 @@ export function sinkFor(env: ServerEnv): EnquirySink {
 }
 
 /**
- * The sink the environment names, chosen on each delivery. On Cloudflare the
- * environment is filled in when the first request arrives, after this file may
- * already have loaded. If the environment is wrong, delivery fails and the
- * visitor is asked to try again.
+ * The sink the environment names, chosen on each delivery and not when this file
+ * loads. A wrong setting then fails that delivery, and the visitor is asked to
+ * try again. At load it would break the whole Worker, with no clear answer.
  */
 export function sinkFromEnvironment(readEnv: () => ServerEnv): EnquirySink {
   return {
