@@ -1,3 +1,12 @@
+# Response headers for every page and file (Brief 10). The enquiry endpoint is
+# not a file, so these do not apply to it.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
 # Next.js build files have content hashes in their names, so they can be
 # cached for a year without ever going stale.
 /_next/static/*
